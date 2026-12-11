@@ -1,0 +1,381 @@
+@import "tailwindcss";
+
+/* Smoothly animatable gradient color stops for title Active -> Passed state */
+@property --title-grad-from {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --title-grad-to {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d3ddf8;
+}
+
+:root {
+  --font-display: 'InterDisplay', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Membership Card Features specs (exact Figma 15:604: 32px/32px titles, 20px/24px captions, 24px vertical gaps) */
+  --title-size: 32px;
+  --title-lh: 32px;
+  --caption-size: 20px;
+  --caption-lh: 24px;
+  --feature-gap: 24px;
+
+  /* Bonuses section fluid tokens: exact Figma 1920x1080 (156px title, 512px icon, 24px/32px copy, 64px gutters) */
+  --bonus-pad-x: clamp(24px, 3.3333vw, 64px);
+  --bonus-pad-y: clamp(28px, 5.926svh, 64px);
+  --bonus-title-size: clamp(50px, min(8.125vw, 14.444svh), 156px);
+  --bonus-icon-size: clamp(260px, min(26.667vw, 47.407svh), 512px);
+  --bonus-copy-size: clamp(16px, min(1.25vw, 2.222svh), 24px);
+  --bonus-copy-lh: calc(var(--bonus-copy-size) * 1.3333);
+  --bonus-desc-w: clamp(260px, 24.219vw, 465px);
+}
+
+html {
+  font-family: var(--font-display);
+  background-color: #050710;
+  color: #ffffff;
+  font-feature-settings: 'salt' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Exact Figma Features BG (24:37 / 15:411): 5-stop vertical gradient + monotone 0.5px grain tile over diagonal shard */
+.features-canvas {
+  background-image: linear-gradient(
+    180deg,
+    rgb(5, 7, 16) 0%,
+    rgb(19, 23, 48) 35%,
+    rgb(47, 59, 108) 65%,
+    rgb(86, 125, 233) 90%,
+    rgb(149, 173, 250) 100%
+  );
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.features-canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: url('./assets/noise-tile.png');
+  background-size: 128px 128px;
+  background-repeat: repeat;
+}
+
+/* Start Hero typography & CTA pill (exact Figma 17:1304 specs) */
+.hero-headline {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(46px, min(6.5625vw, 11.667svh), 126px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-feature-settings: 'salt' 1;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-subtitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(16px, min(1.25vw, 2.222svh), 24px);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #d3ddf8;
+  font-feature-settings: 'salt' 1;
+}
+
+.hero-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(18px, min(1.25vw, 2.222svh), 24px);
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: #ffffff;
+  font-feature-settings: 'salt' 1;
+  padding: 0.75em 1.75em 0.8333em;
+  border: 0;
+  border-radius: 100px;
+  background-image: linear-gradient(
+    175.85473675183542deg,
+    rgb(0, 0, 0) 20.545%,
+    rgb(19, 23, 48) 45.965%,
+    rgb(47, 59, 108) 67.753%,
+    rgb(86, 125, 233) 85.91%,
+    rgb(149, 173, 250) 93.173%
+  );
+  transition:
+    transform 220ms var(--ease-out-quart),
+    filter 240ms var(--ease-out-quart);
+}
+
+.hero-cta-pill:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.hero-cta-pill:active {
+  transform: scale(0.97);
+}
+
+/* Membership Card surface (exact Figma 15:582 gradient, border, and 3-layer ambient shadow) */
+.membership-card {
+  width: 600px;
+  height: 800px;
+  border-radius: 20px;
+  border: 1px solid rgba(145, 207, 255, 0.2);
+  background-image: linear-gradient(
+    133.0167583832963deg,
+    rgb(10, 13, 29) 0%,
+    rgb(25, 32, 60) 50%,
+    rgb(10, 13, 29) 100%
+  );
+  box-shadow:
+    0px 253px 152px 0px rgba(2, 2, 8, 0.17),
+    0px 112px 112px 0px rgba(2, 2, 8, 0.29),
+    0px 28px 62px 0px rgba(2, 2, 8, 0.33);
+  transform-style: preserve-3d;
+}
+
+.membership-card-footer {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: 1.6px;
+  color: #d3ddf8;
+}
+
+/* Title gradient states inside Membership Card (exact Figma 15:605 / 15:608) */
+.feature-title-text {
+  --title-grad-from: #ffffff;
+  --title-grad-to: #d3ddf8;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--title-size);
+  line-height: var(--title-lh);
+  letter-spacing: -0.96px;
+  font-feature-settings: 'salt' 1;
+  background-image: linear-gradient(
+    90deg,
+    var(--title-grad-from) 0%,
+    var(--title-grad-to) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition:
+    --title-grad-from 360ms var(--ease-out-quart),
+    --title-grad-to 360ms var(--ease-out-quart);
+}
+
+.feature-title-text[data-state='inactive'] {
+  --title-grad-from: rgba(141, 170, 255, 0.6);
+  --title-grad-to: rgba(141, 170, 255, 0.25);
+}
+
+.feature-title-btn:hover .feature-title-text[data-state='inactive'] {
+  --title-grad-from: rgba(190, 208, 255, 0.88);
+  --title-grad-to: rgba(141, 170, 255, 0.5);
+}
+
+/* Exact Figma hairline divider (15:606) + active timeline fill (15:611) */
+.feature-divider {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background-image: linear-gradient(
+    90deg,
+    rgba(141, 170, 255, 0.3) 0%,
+    rgba(141, 170, 255, 0.13) 100%
+  );
+  transform-origin: left center;
+}
+
+.feature-timeline-fill {
+  position: absolute;
+  inset: 0;
+  height: 1px;
+  width: 100%;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  box-shadow: 0 0 10px rgba(211, 221, 248, 0.4);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Crisp CSS Grid accordion (0fr <-> 1fr) tuned for brisker switching */
+.feature-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.feature-accordion[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.feature-accordion-inner {
+  overflow: hidden;
+}
+
+/* Caption styling inside Membership Card (exact Figma 15:609: 20px / 24px, tracking 0.2px) */
+.feature-caption {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--caption-size);
+  line-height: var(--caption-lh);
+  letter-spacing: 0.2px;
+  color: #d3ddf8;
+  font-feature-settings: 'salt' 1;
+  padding-top: 8px;
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(3px);
+  transition:
+    opacity 160ms ease,
+    transform 190ms ease,
+    filter 160ms ease;
+}
+
+.feature-accordion[data-open='true'] .feature-caption {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0px);
+  transition:
+    opacity 320ms var(--ease-out-quart) 55ms,
+    transform 340ms var(--ease-out-quart) 45ms,
+    filter 280ms var(--ease-out-quart) 50ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-accordion,
+  .feature-caption,
+  .feature-title-text {
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .nav-cta-gradient {
+    animation: none !important;
+  }
+}
+
+/* Navbar iridescent gradient CTA (exact Figma stops with seamless flowing shimmer) */
+@keyframes nav-cta-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.nav-cta-gradient {
+  background-image: linear-gradient(
+    90deg,
+    rgb(190, 228, 244) 0%,
+    rgb(86, 125, 233) 22%,
+    rgb(149, 173, 250) 52%,
+    rgb(255, 255, 255) 74%,
+    rgb(190, 228, 244) 100%
+  );
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nav-cta-flow 5.5s linear infinite;
+}
+
+/* Bonuses giant 156px headline stage */
+.bonus-title-stage {
+  box-sizing: content-box;
+  font-size: var(--bonus-title-size);
+}
+
+.bonus-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--bonus-title-size);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-feature-settings: 'salt' 1;
+  font-kerning: none;
+  text-rendering: optimizeSpeed;
+}
+
+.bonus-title-char {
+  display: inline-block;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  background-size: var(--line-w, 100%) 100%;
+  background-position: var(--char-x, 0px) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  will-change: transform, opacity;
+}
+
+.bonus-title-fallback {
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bonus-desc {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--bonus-copy-size);
+  line-height: var(--bonus-copy-lh);
+  letter-spacing: 0.02em;
+  color: #5d80e4;
+  font-feature-settings: 'salt' 1;
+}
+
+.bonus-desc-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.bonus-nav-item {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--bonus-copy-size);
+  line-height: var(--bonus-copy-lh);
+  letter-spacing: 0.02em;
+  font-feature-settings: 'salt' 1;
+}

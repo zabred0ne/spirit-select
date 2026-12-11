@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="3370" height="3961" viewBox="0 0 3370 3961" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Background gradient">
+<use xlink:href="#stroke0_0_4" fill="url(#paint0_radial_0_4)" fill-opacity="0.6"/>
+<use xlink:href="#stroke0_0_4" fill="url(#paint1_radial_0_4)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientTransform="matrix(-1729.11 -6877.42 13003.3 -3286.09 1312.98 6800.87)" gradientUnits="userSpaceOnUse">
+<stop offset="0.65" stop-color="#2F3B6C" stop-opacity="0"/>
+<stop offset="0.9" stop-color="#567DE9"/>
+<stop offset="1" stop-color="#95ADFA"/>
+</radialGradient>
+<radialGradient id="paint1_radial_0_4" cx="0" cy="0" r="1" gradientTransform="matrix(3576.45 4590.71 -1410.97 1104.89 -204.304 -0.000551567)" gradientUnits="userSpaceOnUse">
+<stop offset="0.65" stop-color="#2F3B6C" stop-opacity="0"/>
+<stop offset="0.9" stop-color="#567DE9"/>
+<stop offset="1" stop-color="#95ADFA"/>
+</radialGradient>
+<path id="stroke0_0_4" d="M1210.19 3961H3126.8L3370 3309.95L1146.49 492.389L1627.1 2057.09L0 0L1210.19 3961Z"/>
+</defs>
+</svg>

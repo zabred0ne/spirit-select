@@ -1,0 +1,58 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="332" height="579" viewBox="0 0 332 579" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Card" filter="url(#filter0_ddddd_0_4)">
+<g clip-path="url(#clip0_0_4)">
+<path d="M66 26C66 18.268 72.268 12 80 12H252C259.732 12 266 18.268 266 26V265C266 272.732 259.732 279 252 279H80C72.268 279 66 272.732 66 265V26Z" fill="url(#paint0_linear_0_4)"/>
+<path d="M66 26C66 18.268 72.268 12 80 12H252C259.732 12 266 18.268 266 26V265C266 272.732 259.732 279 252 279H80C72.268 279 66 272.732 66 265V26Z" fill="url(#paint1_radial_0_4)"/>
+<path id="bg-star" opacity="0.25" d="M385.26 -34.3432L322 -227.986L258.739 -34.3432H258.73L54.0093 -34.3432L219.64 85.3432L156.374 279L322 159.317L487.626 279L424.36 85.3432L589.991 -34.3432L385.27 -34.3432H385.26Z" fill="url(#paint2_radial_0_4)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_ddddd_0_4" x="0" y="0" width="332" height="579" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="9"/>
+<feGaussianBlur stdDeviation="10.5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.00784314 0 0 0 0 0.00784314 0 0 0 0 0.0313726 0 0 0 0.33 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_4"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="37"/>
+<feGaussianBlur stdDeviation="18.5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.00784314 0 0 0 0 0.00784314 0 0 0 0 0.0313726 0 0 0 0.29 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_4" result="effect2_dropShadow_0_4"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="84"/>
+<feGaussianBlur stdDeviation="25.5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.00784314 0 0 0 0 0.00784314 0 0 0 0 0.0313726 0 0 0 0.17 0"/>
+<feBlend mode="normal" in2="effect2_dropShadow_0_4" result="effect3_dropShadow_0_4"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="150"/>
+<feGaussianBlur stdDeviation="30"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.00784314 0 0 0 0 0.00784314 0 0 0 0 0.0313726 0 0 0 0.05 0"/>
+<feBlend mode="normal" in2="effect3_dropShadow_0_4" result="effect4_dropShadow_0_4"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="234"/>
+<feGaussianBlur stdDeviation="33"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.00784314 0 0 0 0 0.00784314 0 0 0 0 0.0313726 0 0 0 0.01 0"/>
+<feBlend mode="normal" in2="effect4_dropShadow_0_4" result="effect5_dropShadow_0_4"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect5_dropShadow_0_4" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_4" x1="136.905" y1="54.6135" x2="225.987" y2="271.594" gradientUnits="userSpaceOnUse">
+<stop stop-color="#A2BFFF"/>
+<stop offset="0.9" stop-color="#DAFFFF"/>
+<stop offset="1" stop-color="#F8F8F8"/>
+</linearGradient>
+<radialGradient id="paint1_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(263 30) rotate(107.288) scale(260.782 195.342)">
+<stop stop-color="#467BFF" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#467BFF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint2_radial_0_4" cx="0" cy="0" r="1" gradientTransform="matrix(-90 245 -277.797 -147.888 263 13)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#131730" stop-opacity="0"/>
+<stop offset="0.544277" stop-color="#2F3B6C" stop-opacity="0.5"/>
+<stop offset="0.9" stop-color="#648AFF"/>
+<stop offset="1" stop-color="#9ADDFF"/>
+</radialGradient>
+<clipPath id="clip0_0_4">
+<path d="M66 26C66 18.268 72.268 12 80 12H252C259.732 12 266 18.268 266 26V265C266 272.732 259.732 279 252 279H80C72.268 279 66 272.732 66 265V26Z" fill="white"/>
+</clipPath>
+</defs>
+</svg>
