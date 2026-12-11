@@ -81,21 +81,25 @@ export default function App() {
     };
   }, []);
 
-  // Track which top-level section is currently in view for Navbar active state
+  // Track which top-level section is currently in view via ScrollTrigger (zero per-frame layout reads)
   useEffect(() => {
-    const onScroll = () => {
-      const bonusesEl = document.getElementById('bonuses');
-      if (!bonusesEl) return;
-      const rect = bonusesEl.getBoundingClientRect();
-      if (rect.top <= window.innerHeight * 0.4) {
-        setActiveNav('bonuses');
-      } else {
-        setActiveNav('features');
-      }
+    const bonusesEl = document.getElementById('bonuses');
+    if (!bonusesEl) return;
+
+    const navTrigger = ScrollTrigger.create({
+      trigger: bonusesEl,
+      start: 'top 40%',
+      onEnter: () => setActiveNav('bonuses'),
+      onLeaveBack: () => setActiveNav('features'),
+    });
+
+    if (navTrigger.progress > 0) {
+      setActiveNav('bonuses');
+    }
+
+    return () => {
+      navTrigger.kill();
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
@@ -110,7 +114,7 @@ export default function App() {
       {/* Bespoke Spirit Select floating glass scroll rail */}
       <CustomScrollbar lenisRef={lenisRef} />
 
-      {/* Block 01: Unified Start Hero -> Spinning Circle -> Unroll -> Expanded Membership Card */}
+      {/* Block 01: Start Hero -> Multi-Depth Card Rain -> Expanded Membership Card */}
       <FeaturesSection
         onCtaClick={() => handleNavigate('features')}
       />

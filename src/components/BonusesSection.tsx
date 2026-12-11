@@ -77,6 +77,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
   const descEnterRef = useRef<HTMLDivElement>(null);
   const navItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const titleRefs = useRef<(HTMLHeadingElement | null)[]>([]);
   const descRefs = useRef<(HTMLParagraphElement | null)[]>([]);
 
@@ -100,18 +101,26 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
     const img = framesRef.current[clamped];
     if (!canvas || !img || !img.complete || img.naturalWidth === 0) return;
 
-    const ctx = canvas.getContext('2d');
+    if (!ctxRef.current) {
+      ctxRef.current = canvas.getContext('2d', { alpha: false });
+    }
+    const ctx = ctxRef.current;
     if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     lastDrawnFrameRef.current = clamped;
   }, []);
 
-  // Preload all chained frames into memory for locked 120fps bidirectional scroll scrubbing
+  // Staged frame preloader: fetch the 4 stage keyframes immediately, then stream the remaining 213 frames
+  // via a 6-slot concurrency pool once the browser is idle or the user scrolls toward Bonuses.
   useEffect(() => {
     let cancelled = false;
+    let queueStarted = false;
 
-    const loadFrame = (i: number) => {
+    const loadFrame = (i: number, onDone?: () => void) => {
+      if (cancelled || framesRef.current[i]) {
+        onDone?.();
+        return;
+      }
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
@@ -120,22 +129,64 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         if (i === targetFrameRef.current) {
           drawFrame(i, true);
         }
+        onDone?.();
+      };
+      img.onerror = () => {
+        onDone?.();
       };
       img.src = ALL_FRAME_URLS[i];
     };
 
-    // Prioritize all 4 exact stage keyframes first (start, seams, end), then fill in-betweens
     const keyIndices = new Set<number>();
     for (let s = 0; s <= SEGMENTS; s++) {
       keyIndices.add(Math.round((s / SEGMENTS) * (TOTAL_FRAMES - 1)));
     }
-    keyIndices.forEach(loadFrame);
+    keyIndices.forEach((idx) => loadFrame(idx));
+
+    const remaining: number[] = [];
     for (let i = 0; i < TOTAL_FRAMES; i++) {
-      if (!keyIndices.has(i)) loadFrame(i);
+      if (!keyIndices.has(i)) remaining.push(i);
     }
+
+    const startRemainingPool = () => {
+      if (queueStarted || cancelled) return;
+      queueStarted = true;
+
+      let cursor = 0;
+      const CONCURRENCY = 6;
+      const pump = () => {
+        if (cancelled || cursor >= remaining.length) return;
+        const nextIdx = remaining[cursor++];
+        loadFrame(nextIdx, pump);
+      };
+      for (let w = 0; w < CONCURRENCY; w++) {
+        pump();
+      }
+    };
+
+    const sectionEl = sectionRef.current;
+    let io: IntersectionObserver | null = null;
+    if (sectionEl) {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            startRemainingPool();
+            io?.disconnect();
+          }
+        },
+        { rootMargin: '1600px 0px' }
+      );
+      io.observe(sectionEl);
+    }
+
+    const idleTimer = window.setTimeout(startRemainingPool, 1400);
 
     return () => {
       cancelled = true;
+      io?.disconnect();
+      window.clearTimeout(idleTimer);
+      ctxRef.current = null;
+      framesRef.current.fill(null);
     };
   }, [drawFrame]);
 
@@ -668,7 +719,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         </div>
       </div>
 
-      {/* Layer 2 (UNDER headline): Scroll-scrubbed chained glass morph canvas (145 seamless frames) */}
+      {/* Layer 2 (UNDER headline): Scroll-scrubbed chained glass morph canvas (217 seamless frames) */}
       <div
         ref={videoWrapRef}
         aria-hidden="true"

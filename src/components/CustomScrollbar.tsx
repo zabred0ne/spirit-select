@@ -15,12 +15,23 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
   const isDraggingRef = useRef(false);
   const dragGrabOffsetRef = useRef(0);
   const thumbHRef = useRef(72);
+  // Cached geometry avoids forced layout reflows (scrollHeight / clientHeight) on every scroll tick
+  const metricsRef = useRef({ maxScroll: 1, maxTravel: 0 });
 
   const [isScrolling, setIsScrolling] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  const syncThumb = () => {
+  const updateThumbPosition = () => {
+    const thumb = thumbRef.current;
+    if (!thumb) return;
+    const { maxScroll, maxTravel } = metricsRef.current;
+    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    const y = ratio * maxTravel;
+    thumb.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  };
+
+  const measureAndSync = () => {
     const track = trackRef.current;
     const thumb = thumbRef.current;
     if (!track || !thumb) return;
@@ -31,18 +42,18 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
     const trackH = track.clientHeight;
     if (trackH <= 0) return;
 
-    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     const thumbH = Math.max(
       MIN_THUMB_H,
       Math.min(MAX_THUMB_H, Math.round((viewH / docH) * trackH))
     );
     thumbHRef.current = thumbH;
-
-    const maxTravel = Math.max(0, trackH - thumbH);
-    const y = ratio * maxTravel;
+    metricsRef.current = {
+      maxScroll,
+      maxTravel: Math.max(0, trackH - thumbH),
+    };
 
     thumb.style.height = `${thumbH}px`;
-    thumb.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    updateThumbPosition();
   };
 
   useEffect(() => {
@@ -57,29 +68,25 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
     };
 
     const onScroll = () => {
-      syncThumb();
+      updateThumbPosition();
       wake();
     };
 
-    const onResize = () => {
-      syncThumb();
-    };
-
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('resize', measureAndSync, { passive: true });
 
-    const ro = new ResizeObserver(syncThumb);
+    const ro = new ResizeObserver(measureAndSync);
     ro.observe(document.documentElement);
     if (document.body) ro.observe(document.body);
 
-    // Sync after initial mount & ScrollTrigger pin spacers settle
-    syncThumb();
-    const t1 = window.setTimeout(syncThumb, 120);
-    const t2 = window.setTimeout(syncThumb, 500);
+    // Measure after initial mount & ScrollTrigger pin spacers settle
+    measureAndSync();
+    const t1 = window.setTimeout(measureAndSync, 120);
+    const t2 = window.setTimeout(measureAndSync, 500);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', measureAndSync);
       ro.disconnect();
       window.clearTimeout(t1);
       window.clearTimeout(t2);

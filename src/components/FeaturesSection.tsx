@@ -289,32 +289,41 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           });
         }
 
-        // Smoothly interpolated specular sheen coordinates & opacity (seamless handoff between cursor & passive float)
+        // Smoothly interpolated specular sheen coordinates & opacity via CSS custom properties,
+        // batched once per frame in onIdleTick (avoids 3x/frame radial-gradient string rebuilds)
         const sheenState = { x: 50, y: 50, opacity: 0 };
-        const renderSheen = () => {
-          if (!sheenRef.current) return;
-          sheenRef.current.style.opacity = sheenState.opacity.toFixed(3);
-          sheenRef.current.style.background = `radial-gradient(530px circle at ${sheenState.x.toFixed(1)}% ${sheenState.y.toFixed(1)}%, rgba(175, 214, 255, 0.2), rgba(141, 170, 255, 0.05) 38%, transparent 68%)`;
+        let sheenDirty = true;
+        const markSheenDirty = () => {
+          sheenDirty = true;
         };
-        renderSheen();
+        const flushSheen = () => {
+          if (!sheenDirty || !sheenRef.current) return;
+          sheenDirty = false;
+          sheenRef.current.style.setProperty('--sx', `${sheenState.x.toFixed(1)}%`);
+          sheenRef.current.style.setProperty('--sy', `${sheenState.y.toFixed(1)}%`);
+          sheenRef.current.style.opacity = sheenState.opacity.toFixed(3);
+        };
+        flushSheen();
 
         sheenXToRef.current = gsap.quickTo(sheenState, 'x', {
           duration: 0.48,
           ease: 'power3.out',
-          onUpdate: renderSheen,
+          onUpdate: markSheenDirty,
         });
         sheenYToRef.current = gsap.quickTo(sheenState, 'y', {
           duration: 0.48,
           ease: 'power3.out',
-          onUpdate: renderSheen,
+          onUpdate: markSheenDirty,
         });
         sheenAlphaToRef.current = gsap.quickTo(sheenState, 'opacity', {
           duration: 0.42,
           ease: 'power2.out',
-          onUpdate: renderSheen,
+          onUpdate: markSheenDirty,
         });
 
         let lastHeroInteractive = true;
+        const rainVisible = Array.from({ length: RAIN_CARDS.length }, () => false);
+        const wingHidden = Array.from({ length: DECK_SLOTS.length }, () => false);
 
         const applyProgress = (rawP: number) => {
           const p = clamp01(rawP);
@@ -359,14 +368,18 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
             if (!el) return;
 
             if (p <= rain.startP || p >= rain.endP) {
-              gsap.set(el, {
-                visibility: 'hidden',
-                opacity: 0,
-                filter: 'none',
-              });
+              if (rainVisible[rain.index]) {
+                rainVisible[rain.index] = false;
+                gsap.set(el, {
+                  visibility: 'hidden',
+                  opacity: 0,
+                  filter: 'none',
+                });
+              }
               return;
             }
 
+            rainVisible[rain.index] = true;
             const rainT = (p - rain.startP) / (rain.endP - rain.startP);
             const startY = -(halfDeckViewportH + 340 * rain.scale);
             const endY = halfDeckViewportH + 220 * rain.scale;
@@ -389,6 +402,26 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           DECK_SLOTS.forEach((slot) => {
             const el = slotRefs.current[slot.index];
             if (!el) return;
+
+            if (!slot.isHero) {
+              const dist = Math.abs(slot.lineOffsetIndex);
+              const partStart = 0.55 + (dist - 1) * 0.01;
+              const partT = easeInOutCubic(clamp01((p - partStart) / 0.21));
+              if (partT >= 1) {
+                if (!wingHidden[slot.index]) {
+                  wingHidden[slot.index] = true;
+                  gsap.set(el, {
+                    visibility: 'hidden',
+                    opacity: 0,
+                    filter: 'none',
+                  });
+                }
+                return;
+              }
+            }
+
+            const wasHidden = wingHidden[slot.index];
+            wingHidden[slot.index] = false;
 
             const localT = clamp01(
               (p - slot.startP) / (ALIGN_END_P - slot.startP)
@@ -418,6 +451,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
             }
 
             gsap.set(el, {
+              ...(wasHidden ? { visibility: 'visible' } : {}),
               x,
               y,
               scale,
@@ -475,7 +509,10 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
 
         // Organic passive corner-to-corner 3D float when expanded & not hovered by pointer
         const onIdleTick = (_time: number, deltaTime: number) => {
+          flushSheen();
+
           if (
+            document.hidden ||
             !isExpandedRef.current ||
             isPointerOverCardRef.current ||
             !isInViewRef.current
@@ -556,28 +593,35 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
     { scope: sectionRef }
   );
 
-  // Pause auto-advance timeline whenever Features leaves viewport
+  // Pause auto-advance timeline whenever Features leaves viewport or tab becomes hidden
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
 
+    const syncTimelinePlayback = () => {
+      const tw = progressTweenRef.current;
+      if (!tw) return;
+      if (isInViewRef.current && !isHoveredRef.current && !document.hidden) {
+        tw.resume();
+      } else {
+        tw.pause();
+      }
+    };
+
     const io = new IntersectionObserver(
       (entries) => {
-        const visible = entries[0]?.isIntersecting ?? true;
-        isInViewRef.current = visible;
-        const tw = progressTweenRef.current;
-        if (!tw) return;
-        if (visible && !isHoveredRef.current) {
-          tw.resume();
-        } else {
-          tw.pause();
-        }
+        isInViewRef.current = entries[0]?.isIntersecting ?? true;
+        syncTimelinePlayback();
       },
       { threshold: 0.25 }
     );
 
     io.observe(el);
-    return () => io.disconnect();
+    document.addEventListener('visibilitychange', syncTimelinePlayback);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', syncTimelinePlayback);
+    };
   }, []);
 
   // Linear progress bar on active item's divider -> auto-advances when expanded
@@ -826,11 +870,11 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
                     />
                   </div>
 
-                  {/* Moving specular glass sheen (smoothly interpolated via GSAP quickTo) */}
+                  {/* Moving specular glass sheen (CSS variables updated at most once per frame) */}
                   <div
                     ref={sheenRef}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-[1] opacity-0"
+                    className="card-sheen pointer-events-none absolute inset-0 z-[1] opacity-0"
                   />
 
                   {/* Top-left Spirit Select full wordmark */}
