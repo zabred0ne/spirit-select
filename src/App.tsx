@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { Navbar, type NavSectionId } from './components/Navbar';
+import { CustomScrollbar } from './components/CustomScrollbar';
 import { FeaturesSection } from './components/FeaturesSection';
 import { BonusesSection } from './components/BonusesSection';
 
@@ -105,6 +106,9 @@ export default function App() {
         onNavigate={handleNavigate}
         onScrollTop={() => handleScrollToY(0)}
       />
+
+      {/* Bespoke Spirit Select floating glass scroll rail */}
+      <CustomScrollbar lenisRef={lenisRef} />
 
       {/* Block 01: Unified Start Hero -> Spinning Circle -> Unroll -> Expanded Membership Card */}
       <FeaturesSection

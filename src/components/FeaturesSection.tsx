@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { FEATURES } from '../data/features';
+import { CollectibleCard, type CardVariant } from './CollectibleCard';
 import featuresBgShardSvg from '../assets/features-bg-shard.svg';
 import heroSpiritTextSvg from '../assets/hero-spirit-text.svg';
 import heroSelectTextSvg from '../assets/hero-select-text.svg';
@@ -11,8 +12,6 @@ import cardAccentSilhouetteSvg from '../assets/card-accent-silhouette.svg';
 import cardSpiritTextSvg from '../assets/card-spirit-text.svg';
 import cardSelectTextSvg from '../assets/card-select-text.svg';
 import cardLogoIconSvg from '../assets/card-logo-icon.svg';
-import revealCardLightSvg from '../assets/reveal-card-a.svg';
-import revealCardDarkSvg from '../assets/reveal-card-b.svg';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -34,28 +33,75 @@ interface DeckSlot {
   index: number;
   lineOffsetIndex: number; // -6 .. +6 (0 = dead center Hero Dark Card)
   startP: number; // scroll progress when this card begins climbing (0.00 .. 0.22)
-  depthOffset: number; // extra px below bottom viewport edge before climbing
+  depthOffset: number; // extra px above top viewport edge before falling
   startScale: number; // optical depth scale (< 1 distant, > 1 close foreground)
   startBlur: number; // foreground lens bokeh blur in px (closer cards = stronger blur, rack-focuses to 0)
-  depthZ: number; // stacking order during climb (foreground cards sit above distant ones)
+  depthZ: number; // stacking order during cascade (foreground cards sit above distant ones)
   isHero: boolean;
-  src: string;
+  variant: CardVariant;
 }
 
 const DECK_SLOTS: DeckSlot[] = [
-  { id: 'c-0', index: 0, lineOffsetIndex: -6, startP: 0.14, depthOffset: 260, startScale: 1.16, startBlur: 5, depthZ: 30, isHero: false, src: revealCardDarkSvg },
-  { id: 'c-1', index: 1, lineOffsetIndex: -5, startP: 0.04, depthOffset: 75, startScale: 0.82, startBlur: 0, depthZ: 10, isHero: false, src: revealCardLightSvg },
-  { id: 'c-2', index: 2, lineOffsetIndex: -4, startP: 0.0, depthOffset: 15, startScale: 0.76, startBlur: 0, depthZ: 10, isHero: false, src: revealCardDarkSvg },
-  { id: 'c-3', index: 3, lineOffsetIndex: -3, startP: 0.16, depthOffset: 300, startScale: 1.2, startBlur: 6.5, depthZ: 30, isHero: false, src: revealCardLightSvg },
-  { id: 'c-4', index: 4, lineOffsetIndex: -2, startP: 0.22, depthOffset: 460, startScale: 1.3, startBlur: 9.5, depthZ: 35, isHero: false, src: revealCardDarkSvg },
-  { id: 'c-5', index: 5, lineOffsetIndex: -1, startP: 0.1, depthOffset: 170, startScale: 1.07, startBlur: 2.5, depthZ: 25, isHero: false, src: revealCardLightSvg },
-  { id: 'c-6', index: 6, lineOffsetIndex: 0, startP: 0.05, depthOffset: 90, startScale: 0.94, startBlur: 0, depthZ: 20, isHero: true, src: revealCardDarkSvg },
-  { id: 'c-7', index: 7, lineOffsetIndex: 1, startP: 0.13, depthOffset: 240, startScale: 1.12, startBlur: 4, depthZ: 25, isHero: false, src: revealCardLightSvg },
-  { id: 'c-8', index: 8, lineOffsetIndex: 2, startP: 0.02, depthOffset: 40, startScale: 0.8, startBlur: 0, depthZ: 10, isHero: false, src: revealCardDarkSvg },
-  { id: 'c-9', index: 9, lineOffsetIndex: 3, startP: 0.19, depthOffset: 380, startScale: 1.25, startBlur: 8, depthZ: 30, isHero: false, src: revealCardLightSvg },
-  { id: 'c-10', index: 10, lineOffsetIndex: 4, startP: 0.07, depthOffset: 110, startScale: 0.92, startBlur: 0, depthZ: 15, isHero: false, src: revealCardDarkSvg },
-  { id: 'c-11', index: 11, lineOffsetIndex: 5, startP: 0.17, depthOffset: 340, startScale: 1.22, startBlur: 7, depthZ: 30, isHero: false, src: revealCardLightSvg },
-  { id: 'c-12', index: 12, lineOffsetIndex: 6, startP: 0.06, depthOffset: 95, startScale: 0.84, startBlur: 0, depthZ: 10, isHero: false, src: revealCardDarkSvg },
+  { id: 'c-0', index: 0, lineOffsetIndex: -6, startP: 0.14, depthOffset: 260, startScale: 1.16, startBlur: 5, depthZ: 30, isHero: false, variant: 'cobalt-prism' },
+  { id: 'c-1', index: 1, lineOffsetIndex: -5, startP: 0.04, depthOffset: 75, startScale: 0.82, startBlur: 0, depthZ: 10, isHero: false, variant: 'frost-white' },
+  { id: 'c-2', index: 2, lineOffsetIndex: -4, startP: 0.0, depthOffset: 15, startScale: 0.76, startBlur: 0, depthZ: 10, isHero: false, variant: 'midnight-cyan' },
+  { id: 'c-3', index: 3, lineOffsetIndex: -3, startP: 0.16, depthOffset: 300, startScale: 1.2, startBlur: 6.5, depthZ: 30, isHero: false, variant: 'aurora-ice' },
+  { id: 'c-4', index: 4, lineOffsetIndex: -2, startP: 0.22, depthOffset: 460, startScale: 1.3, startBlur: 9.5, depthZ: 35, isHero: false, variant: 'twilight-chrome' },
+  { id: 'c-5', index: 5, lineOffsetIndex: -1, startP: 0.1, depthOffset: 170, startScale: 1.07, startBlur: 2.5, depthZ: 25, isHero: false, variant: 'glacier' },
+  { id: 'c-6', index: 6, lineOffsetIndex: 0, startP: 0.05, depthOffset: 90, startScale: 0.94, startBlur: 0, depthZ: 20, isHero: true, variant: 'obsidian' },
+  { id: 'c-7', index: 7, lineOffsetIndex: 1, startP: 0.13, depthOffset: 240, startScale: 1.12, startBlur: 4, depthZ: 25, isHero: false, variant: 'arctic-mist' },
+  { id: 'c-8', index: 8, lineOffsetIndex: 2, startP: 0.02, depthOffset: 40, startScale: 0.8, startBlur: 0, depthZ: 10, isHero: false, variant: 'cobalt-prism' },
+  { id: 'c-9', index: 9, lineOffsetIndex: 3, startP: 0.19, depthOffset: 380, startScale: 1.25, startBlur: 8, depthZ: 30, isHero: false, variant: 'frost-white' },
+  { id: 'c-10', index: 10, lineOffsetIndex: 4, startP: 0.07, depthOffset: 110, startScale: 0.92, startBlur: 0, depthZ: 15, isHero: false, variant: 'midnight-cyan' },
+  { id: 'c-11', index: 11, lineOffsetIndex: 5, startP: 0.17, depthOffset: 340, startScale: 1.22, startBlur: 7, depthZ: 30, isHero: false, variant: 'aurora-ice' },
+  { id: 'c-12', index: 12, lineOffsetIndex: 6, startP: 0.06, depthOffset: 95, startScale: 0.84, startBlur: 0, depthZ: 10, isHero: false, variant: 'twilight-chrome' },
+];
+
+// 24 extra multi-depth passing cards (2 additional waves -> 37 cards total) that rain all the way through
+// the viewport from top to bottom and clear out right as the 13 main DECK_SLOTS settle into the aligned line.
+interface RainCard {
+  id: string;
+  index: number;
+  x: number; // horizontal position in deck coordinates (half-stride & organic offsets between main columns)
+  startP: number; // scroll progress when this rain card enters above top edge
+  endP: number; // scroll progress when this rain card fully clears below bottom edge
+  scale: number; // optical depth scale (0.58 far .. 1.46 close foreground)
+  blur: number; // foreground bokeh blur (0 for far/mid, 5..10.5px for near foreground)
+  opacity: number; // subtle atmospheric depth for distant cards
+  depthZ: number; // stacking plane (5 far, 18 mid, 36-38 near foreground)
+  variant: CardVariant;
+}
+
+const RAIN_CARDS: RainCard[] = [
+  // Distant background shower (8 cards: small, crisp, slower drift behind main deck)
+  { id: 'r-0', index: 0, x: -1190, startP: 0.01, endP: 0.48, scale: 0.62, blur: 0, opacity: 0.82, depthZ: 5, variant: 'glacier' },
+  { id: 'r-1', index: 1, x: -830, startP: 0.06, endP: 0.53, scale: 0.68, blur: 0, opacity: 0.86, depthZ: 5, variant: 'obsidian' },
+  { id: 'r-2', index: 2, x: -510, startP: 0.0, endP: 0.45, scale: 0.6, blur: 0, opacity: 0.8, depthZ: 5, variant: 'arctic-mist' },
+  { id: 'r-3', index: 3, x: -155, startP: 0.08, endP: 0.54, scale: 0.66, blur: 0, opacity: 0.85, depthZ: 5, variant: 'cobalt-prism' },
+  { id: 'r-4', index: 4, x: 165, startP: 0.02, endP: 0.49, scale: 0.64, blur: 0, opacity: 0.84, depthZ: 5, variant: 'frost-white' },
+  { id: 'r-5', index: 5, x: 525, startP: 0.1, endP: 0.55, scale: 0.7, blur: 0, opacity: 0.88, depthZ: 5, variant: 'twilight-chrome' },
+  { id: 'r-6', index: 6, x: 845, startP: 0.03, endP: 0.47, scale: 0.6, blur: 0, opacity: 0.8, depthZ: 5, variant: 'aurora-ice' },
+  { id: 'r-7', index: 7, x: 1185, startP: 0.09, endP: 0.54, scale: 0.67, blur: 0, opacity: 0.86, depthZ: 5, variant: 'midnight-cyan' },
+
+  // Midground shower (8 cards: crisp medium scale, steady cascade woven between main row)
+  { id: 'r-8', index: 8, x: -1030, startP: 0.03, endP: 0.41, scale: 0.9, blur: 0, opacity: 1, depthZ: 18, variant: 'twilight-chrome' },
+  { id: 'r-9', index: 9, x: -690, startP: 0.11, endP: 0.5, scale: 0.96, blur: 0, opacity: 1, depthZ: 18, variant: 'frost-white' },
+  { id: 'r-10', index: 10, x: -340, startP: 0.01, endP: 0.37, scale: 0.88, blur: 0, opacity: 1, depthZ: 18, variant: 'midnight-cyan' },
+  { id: 'r-11', index: 11, x: -45, startP: 0.13, endP: 0.51, scale: 1.02, blur: 0, opacity: 1, depthZ: 18, variant: 'aurora-ice' },
+  { id: 'r-12', index: 12, x: 295, startP: 0.04, endP: 0.42, scale: 0.92, blur: 0, opacity: 1, depthZ: 18, variant: 'obsidian' },
+  { id: 'r-13', index: 13, x: 635, startP: 0.14, endP: 0.52, scale: 0.98, blur: 0, opacity: 1, depthZ: 18, variant: 'glacier' },
+  { id: 'r-14', index: 14, x: 960, startP: 0.02, endP: 0.39, scale: 0.88, blur: 0, opacity: 1, depthZ: 18, variant: 'cobalt-prism' },
+  { id: 'r-15', index: 15, x: 1260, startP: 0.12, endP: 0.49, scale: 0.94, blur: 0, opacity: 1, depthZ: 18, variant: 'arctic-mist' },
+
+  // Foreground fast bokeh shower (8 cards: oversized, optical blur, rapid parallax streaks right past the lens)
+  { id: 'r-16', index: 16, x: -1120, startP: 0.07, endP: 0.37, scale: 1.32, blur: 7.5, opacity: 1, depthZ: 37, variant: 'aurora-ice' },
+  { id: 'r-17', index: 17, x: -755, startP: 0.01, endP: 0.3, scale: 1.44, blur: 10, opacity: 1, depthZ: 38, variant: 'cobalt-prism' },
+  { id: 'r-18', index: 18, x: -390, startP: 0.17, endP: 0.47, scale: 1.28, blur: 6.5, opacity: 1, depthZ: 36, variant: 'glacier' },
+  { id: 'r-19', index: 19, x: -95, startP: 0.03, endP: 0.32, scale: 1.4, blur: 9, opacity: 1, depthZ: 38, variant: 'midnight-cyan' },
+  { id: 'r-20', index: 20, x: 220, startP: 0.2, endP: 0.5, scale: 1.34, blur: 8, opacity: 1, depthZ: 37, variant: 'arctic-mist' },
+  { id: 'r-21', index: 21, x: 580, startP: 0.05, endP: 0.35, scale: 1.46, blur: 10.5, opacity: 1, depthZ: 38, variant: 'twilight-chrome' },
+  { id: 'r-22', index: 22, x: 910, startP: 0.18, endP: 0.48, scale: 1.3, blur: 7, opacity: 1, depthZ: 36, variant: 'frost-white' },
+  { id: 'r-23', index: 23, x: 1230, startP: 0.02, endP: 0.32, scale: 1.38, blur: 8.5, opacity: 1, depthZ: 37, variant: 'obsidian' },
 ];
 
 const getCardScale = () => {
@@ -89,6 +135,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
   const scrollHintInnerRef = useRef<HTMLDivElement>(null);
 
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const rainRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardTiltRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const accentRef = useRef<HTMLDivElement>(null);
@@ -162,6 +209,10 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
             opacity: i === HERO_INDEX ? 1 : 0,
             filter: 'none',
           });
+        });
+        rainRefs.current.forEach((rainEl) => {
+          if (!rainEl) return;
+          gsap.set(rainEl, { opacity: 0, visibility: 'hidden', filter: 'none' });
         });
         gsap.set(card, { scale: 1, borderRadius: '20px' });
         if (logo) gsap.set(logo, { opacity: 1, y: 0 });
@@ -297,11 +348,40 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
             setHeroInteractive(canClickHero);
           }
 
-          // Act 1: Multi-depth parallax cascade from TOP to BOTTOM — distant cards are smaller & slower,
-          // foreground cards are larger, faster & bokeh-blurred.
-          // All 13 cards rack-focus and converge into identical scale = 1, blur = 0, y = 0 at ALIGN_END_P (0.54).
+          // Act 1: Multi-depth parallax card rain from TOP to BOTTOM:
+          // - 24 passing RAIN_CARDS stream all the way through the viewport across 3 depth planes (far, mid, near bokeh)
+          // - 13 main DECK_SLOTS emerge inside the rain, decelerate, rack-focus & converge into y = 0 at ALIGN_END_P (0.54)
           const halfDeckViewportH = window.innerHeight / 2 / getCardScale();
           const baseTopY = halfDeckViewportH + 340;
+
+          RAIN_CARDS.forEach((rain) => {
+            const el = rainRefs.current[rain.index];
+            if (!el) return;
+
+            if (p <= rain.startP || p >= rain.endP) {
+              gsap.set(el, {
+                visibility: 'hidden',
+                opacity: 0,
+                filter: 'none',
+              });
+              return;
+            }
+
+            const rainT = (p - rain.startP) / (rain.endP - rain.startP);
+            const startY = -(halfDeckViewportH + 340 * rain.scale);
+            const endY = halfDeckViewportH + 220 * rain.scale;
+            const y = lerp(startY, endY, rainT);
+
+            gsap.set(el, {
+              visibility: 'visible',
+              x: rain.x,
+              y,
+              scale: rain.scale,
+              opacity: rain.opacity,
+              zIndex: rain.depthZ,
+              filter: rain.blur > 0 ? `blur(${rain.blur}px)` : 'none',
+            });
+          });
 
           // Act 2: Side wings part cleanly outward & Hero Dark Card expands 200x267 -> 600x800 (0.56 -> 0.78)
           const expandT = easeInOutExpo(clamp01((p - 0.56) / 0.22));
@@ -435,7 +515,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
         const pinTrigger = ScrollTrigger.create({
           trigger: section,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * 2.45)}`,
+          end: () => `+=${Math.round(window.innerHeight * 2.75)}`,
           pin: true,
           anticipatePin: 1,
           onUpdate: (self) => {
@@ -673,7 +753,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
         </div>
       </div>
 
-      {/* Layer 2: Horizontal Card Deck gliding straight in OVER hero text -> parting -> expanding into 600x800 Membership Card */}
+      {/* Layer 2: Multi-depth Card Rain (24 passing + 13 main aligned deck) -> parting -> expanding into 600x800 Membership Card */}
       <div
         className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
         style={{
@@ -681,6 +761,19 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           transformOrigin: 'center center',
         }}
       >
+        {RAIN_CARDS.map((rain) => (
+          <div
+            key={rain.id}
+            ref={(el) => {
+              rainRefs.current[rain.index] = el;
+            }}
+            aria-hidden="true"
+            className="pointer-events-none invisible absolute left-1/2 top-1/2 -ml-[100px] -mt-[133.5px] h-[267px] w-[200px] select-none will-change-transform"
+          >
+            <CollectibleCard variant={rain.variant} />
+          </div>
+        ))}
+
         {DECK_SLOTS.map((slot) => {
           if (!slot.isHero) {
             return (
@@ -692,15 +785,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute left-1/2 top-1/2 -ml-[100px] -mt-[133.5px] h-[267px] w-[200px] select-none will-change-transform"
               >
-                <div className="absolute inset-[-4.49%_-33%_-112.36%_-33%]">
-                  <img
-                    src={slot.src}
-                    alt=""
-                    width={332}
-                    height={579}
-                    className="block h-full w-full max-w-none"
-                  />
-                </div>
+                <CollectibleCard variant={slot.variant} />
               </div>
             );
           }
@@ -814,7 +899,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
                               onKeyDown={(e) => handleKeyDown(e, idx)}
                               aria-expanded={isActive}
                               aria-controls={`feature-caption-${feature.id}`}
-                              className={`feature-title-btn m-0 block w-fit border-0 bg-transparent p-0 text-left whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730] ${
+                              className={`feature-title-btn m-0 block w-fit overflow-visible border-0 bg-transparent p-0 text-left whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730] ${
                                 isActive ? 'cursor-default' : 'cursor-pointer'
                               }`}
                             >
