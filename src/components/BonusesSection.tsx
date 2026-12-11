@@ -34,7 +34,7 @@ const ALL_FRAME_URLS: string[] = MORPH_CLIPS.flatMap((clip, clipIdx) => {
   const urls: string[] = [];
   for (let n = start; n <= clip.count; n++) {
     urls.push(
-      `/frames/${clip.folder}/frame_${String(n).padStart(3, '0')}.jpg`
+      `/frames/${clip.folder}/frame_${String(n).padStart(3, '0')}.webp`
     );
   }
   return urls;
