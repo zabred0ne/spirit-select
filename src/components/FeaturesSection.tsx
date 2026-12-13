@@ -1182,13 +1182,13 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       <div
         ref={scrollHintRef}
         aria-hidden="true"
-        className="scroll-hint-pos pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 select-none"
+        className="scroll-hint-pos pointer-events-none absolute inset-x-0 z-20 flex justify-center select-none"
       >
         <div
           ref={scrollHintInnerRef}
           className="flex flex-col items-center gap-1.5 opacity-0"
         >
-          <span className="text-[11px] font-medium tracking-[0.14em] text-[#d3ddf8]/80 uppercase">
+          <span className="text-[11px] font-medium tracking-[0.14em] text-white/85 uppercase">
             Листай вниз
           </span>
           <svg
@@ -1197,7 +1197,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
             viewBox="0 0 18 12"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="scroll-hint-chevron block text-[#d3ddf8]"
+            className="scroll-hint-chevron block text-white/90"
           >
             <path
               d="M2 2.5L9 9.5L16 2.5"
