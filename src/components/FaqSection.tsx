@@ -192,17 +192,17 @@ export function FaqSection() {
       ref={sectionRef}
       id="faq"
       aria-label="Вопросы и ответы Spirit Select"
-      className="relative z-[4] flex min-h-svh w-full overflow-hidden bg-transparent"
+      className="relative z-[4] flex min-h-lvh w-full overflow-hidden bg-transparent"
     >
       <div
         data-transition-stage="faq"
-        className="faq-canvas relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-10 md:pt-28 md:pb-24"
+        className="faq-canvas relative flex min-h-lvh w-full flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-12 md:pt-28 md:pb-24"
       >
         {/* Clean Figma geometric diagonal shard vector (35:1079) — blooms in late once FAQ fills the viewport */}
         <div
           ref={shardWrapRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden opacity-0 select-none will-change-transform"
+          className="hero-shard-fade pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden opacity-0 select-none will-change-transform"
         >
           <div className="relative aspect-[16/9] min-h-full min-w-full shrink-0">
             <img

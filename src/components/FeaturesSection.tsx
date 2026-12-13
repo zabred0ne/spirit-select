@@ -365,7 +365,11 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           // - 24 passing RAIN_CARDS stream all the way through the viewport across 3 depth planes (far, mid, near bokeh)
           // - 13 main DECK_SLOTS emerge inside the rain, decelerate, rack-focus & converge into y = 0 at ALIGN_END_P (0.54)
           const scaleNow = getCardScale();
-          const halfDeckViewportH = window.innerHeight / 2 / scaleNow;
+          const stageH = Math.max(
+            window.innerHeight,
+            section.clientHeight || window.innerHeight
+          );
+          const halfDeckViewportH = stageH / 2 / scaleNow;
           const halfDeckViewportW = window.innerWidth / 2 / scaleNow + 140;
           const baseTopY = halfDeckViewportH + 340;
 
@@ -815,7 +819,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       ref={sectionRef}
       id="features"
       aria-label="Spirit Select — Главная и преимущества"
-      className="relative z-[1] h-svh min-h-[560px] w-full overflow-hidden bg-[#050710]"
+      className="relative z-[1] h-lvh min-h-[560px] w-full overflow-hidden bg-[#050710]"
     >
       <div
         data-transition-stage="features"
@@ -824,7 +828,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       {/* Layer 0: Clean Figma geometric diagonal shard vector (24:38), constant beneath the subtle noise tile */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
+        className="hero-shard-fade pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
       >
         <div className="relative aspect-[16/9] min-h-full min-w-full shrink-0">
           <img
@@ -1057,7 +1061,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       {/* Layer 1: Start Hero Typography & CTA — glides smoothly upward with blur underneath the entering cards */}
       <div
         ref={heroGroupRef}
-        className={`relative z-10 flex flex-col items-center px-5 text-center sm:px-6 will-change-transform ${
+        className={`relative z-10 flex flex-col items-center px-5 pb-[8svh] text-center sm:px-6 md:pb-0 will-change-transform ${
           heroInteractive ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
@@ -1150,7 +1154,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       <div
         ref={scrollHintRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-5 left-1/2 z-20 -translate-x-1/2 select-none sm:bottom-7"
+        className="scroll-hint-pos pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 select-none"
       >
         <div
           ref={scrollHintInnerRef}

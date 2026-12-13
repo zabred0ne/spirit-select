@@ -718,7 +718,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
       ref={sectionRef}
       id="bonuses"
       aria-label="Бонусы Spirit Select"
-      className="relative z-[2] h-svh w-full overflow-hidden bg-transparent"
+      className="relative z-[2] h-lvh w-full overflow-hidden bg-transparent"
     >
       <div
         data-transition-stage="bonuses"
@@ -727,7 +727,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
       {/* Layer 1 (UNDER headline): Scroll-scrubbed chained glass morph canvas (217 seamless frames) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 flex -translate-y-[10svh] items-center justify-center md:translate-y-0"
+        className="pointer-events-none absolute inset-0 z-10 flex -translate-y-[12svh] items-center justify-center md:translate-y-0"
       >
         <div ref={videoWrapRef} className="flex items-center justify-center">
           <canvas
@@ -741,7 +741,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
 
       {/* Layer 3 (ABOVE video, DEAD CENTER): Chromatic Prism RGB headline morph with Exclusion blend */}
       <div
-        className="pointer-events-none absolute inset-0 z-20 flex -translate-y-[10svh] items-center justify-center md:translate-y-0"
+        className="pointer-events-none absolute inset-0 z-20 flex -translate-y-[12svh] items-center justify-center md:translate-y-0"
         style={{ mixBlendMode: 'exclusion' }}
       >
         <div

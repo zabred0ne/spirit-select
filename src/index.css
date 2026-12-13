@@ -126,6 +126,25 @@ html.lenis body {
   overflow: clip;
 }
 
+/* Seamless blend of the top shard edge into the iOS status bar on portrait mobile */
+@media (max-width: 767px) {
+  .hero-shard-fade {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 14%);
+  }
+}
+
+/* Keep the Hero scroll cue cleanly above Safari's dynamic floating bar while the section background fills 100lvh */
+.scroll-hint-pos {
+  bottom: max(20px, calc(100lvh - 100dvh + 16px));
+}
+
+@media (min-width: 768px) {
+  .scroll-hint-pos {
+    bottom: 28px;
+  }
+}
+
 /* Exact Figma Features BG (24:37 / 15:411): 5-stop vertical gradient + monotone 0.5px grain tile over diagonal shard */
 .features-canvas {
   background-image: linear-gradient(
@@ -470,14 +489,14 @@ html.lenis body {
 .bonus-desc-wrap {
   left: 16px;
   right: 16px;
-  top: 66svh;
+  top: 62svh;
   text-align: center;
 }
 
 .bonus-nav-shell {
   left: 0;
   right: 0;
-  bottom: max(20px, env(safe-area-inset-bottom));
+  bottom: max(20px, calc(100lvh - 100dvh + 18px), env(safe-area-inset-bottom));
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent 0%,

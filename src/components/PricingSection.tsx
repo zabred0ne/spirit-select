@@ -408,11 +408,11 @@ export function PricingSection() {
       ref={sectionRef}
       id="pricing"
       aria-label="Тарифный план и Founder Spirit Select"
-      className="relative z-[3] flex min-h-svh w-full overflow-hidden bg-transparent"
+      className="relative z-[3] flex min-h-lvh w-full overflow-hidden bg-transparent"
     >
       <div
         data-transition-stage="pricing"
-        className="features-canvas relative flex min-h-svh w-full items-center justify-center overflow-hidden px-4 pt-24 pb-16 sm:px-5 sm:py-24"
+        className="features-canvas relative flex min-h-lvh w-full items-center justify-center overflow-hidden px-4 pt-24 pb-16 sm:px-5 sm:py-24"
       >
         {/* Two-column Figma Pricing + Founder composition (600px + 56px gap + 500px = 1156px) */}
         <div className="relative z-10 flex w-full max-w-[1156px] flex-col items-center justify-center gap-10 sm:gap-12 lg:flex-row lg:gap-[56px]">
