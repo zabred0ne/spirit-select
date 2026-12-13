@@ -791,35 +791,37 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         ))}
       </div>
 
-      {/* Layer 4b: Bottom-left bonus index list on desktop; horizontal text tabs along bottom edge on mobile */}
-      <nav
-        ref={navRef}
-        aria-label="Список бонусов"
-        className="bonus-nav-wrap absolute z-30"
-      >
-        {BONUSES.map((bonus, idx) => {
-          const isActive = idx === activeBonusIndex;
+      {/* Layer 4b: Bottom-left bonus index list on desktop; edge-faded horizontal text tabs along bottom edge on mobile */}
+      <div className="bonus-nav-shell absolute z-30">
+        <nav
+          ref={navRef}
+          aria-label="Список бонусов"
+          className="bonus-nav-wrap"
+        >
+          {BONUSES.map((bonus, idx) => {
+            const isActive = idx === activeBonusIndex;
 
-          return (
-            <button
-              key={`${bonus.id}-nav`}
-              ref={(el) => {
-                navItemRefs.current[idx] = el;
-              }}
-              type="button"
-              onClick={() => jumpToStage(idx)}
-              aria-current={isActive ? 'step' : undefined}
-              className={`bonus-nav-item shrink-0 cursor-pointer border-0 bg-transparent p-0 text-left whitespace-nowrap transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5d80e4]/70 first:ml-auto last:mr-auto md:first:ml-0 md:last:mr-0 ${
-                isActive
-                  ? 'text-[#5d80e4]'
-                  : 'text-[#d3ddf8] hover:text-white'
-              }`}
-            >
-              {bonus.navLabel}
-            </button>
-          );
-        })}
-      </nav>
+            return (
+              <button
+                key={`${bonus.id}-nav`}
+                ref={(el) => {
+                  navItemRefs.current[idx] = el;
+                }}
+                type="button"
+                onClick={() => jumpToStage(idx)}
+                aria-current={isActive ? 'step' : undefined}
+                className={`bonus-nav-item shrink-0 cursor-pointer border-0 bg-transparent p-0 text-left whitespace-nowrap transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5d80e4]/70 first:ml-auto last:mr-auto md:first:ml-0 md:last:mr-0 ${
+                  isActive
+                    ? 'text-[#5d80e4]'
+                    : 'text-[#d3ddf8] hover:text-white'
+                }`}
+              >
+                {bonus.navLabel}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
       </div>
     </section>
   );

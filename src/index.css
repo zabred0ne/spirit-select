@@ -474,10 +474,31 @@ html.lenis body {
   text-align: center;
 }
 
-.bonus-nav-wrap {
+.bonus-nav-shell {
   left: 0;
   right: 0;
   bottom: max(20px, env(safe-area-inset-bottom));
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 16px,
+    #000 36px,
+    #000 calc(100% - 36px),
+    rgba(0, 0, 0, 0.35) calc(100% - 16px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 16px,
+    #000 36px,
+    #000 calc(100% - 36px),
+    rgba(0, 0, 0, 0.35) calc(100% - 16px),
+    transparent 100%
+  );
+}
+
+.bonus-nav-wrap {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -486,7 +507,7 @@ html.lenis body {
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding: 4px 16px;
+  padding: 4px 36px;
 }
 
 .bonus-nav-wrap::-webkit-scrollbar {
@@ -502,10 +523,15 @@ html.lenis body {
     text-align: left;
   }
 
-  .bonus-nav-wrap {
+  .bonus-nav-shell {
     left: var(--bonus-pad-x);
     right: auto;
     bottom: var(--bonus-pad-y);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .bonus-nav-wrap {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
