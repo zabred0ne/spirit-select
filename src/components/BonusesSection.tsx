@@ -664,7 +664,12 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           playEntrance();
         }
 
+        const refreshRaf = requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+        });
+
         return () => {
+          cancelAnimationFrame(refreshRaf);
           ro.disconnect();
           entranceTl?.kill();
           enterTrigger.kill();
@@ -694,8 +699,12 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
       ref={sectionRef}
       id="bonuses"
       aria-label="Бонусы Spirit Select"
-      className="relative h-svh w-full overflow-hidden bg-[#00091a]"
+      className="relative z-[2] h-svh w-full overflow-hidden bg-transparent"
     >
+      <div
+        data-transition-stage="bonuses"
+        className="relative h-full w-full overflow-hidden bg-[#000517]"
+      >
       {/* Layer 1: Large Geometric Spirit Star Watermark — pinned strictly to bottom edge, stationary on scroll */}
       <div
         ref={starWrapRef}
@@ -729,16 +738,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           ref={canvasRef}
           width={940}
           height={940}
-          className="block select-none"
-          style={{
-            width: 'clamp(360px, min(38vw, 66svh), 680px)',
-            height: 'clamp(360px, min(38vw, 66svh), 680px)',
-            mixBlendMode: 'lighten',
-            WebkitMaskImage:
-              'radial-gradient(circle at 50% 50%, #000 58%, transparent 96%)',
-            maskImage:
-              'radial-gradient(circle at 50% 50%, #000 58%, transparent 96%)',
-          }}
+          className="bonus-video-canvas block select-none"
         />
       </div>
 
@@ -831,6 +831,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           );
         })}
       </nav>
+      </div>
     </section>
   );
 }

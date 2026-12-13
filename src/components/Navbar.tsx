@@ -5,7 +5,6 @@ export type NavSectionId =
   | 'bonuses'
   | 'pricing'
   | 'founder'
-  | 'pause-cancel'
   | 'faq';
 
 interface NavLinkItem {
@@ -17,9 +16,8 @@ interface NavLinkItem {
 const NAV_LINKS: NavLinkItem[] = [
   { id: 'features', label: 'что входит в подписку', implemented: true },
   { id: 'bonuses', label: 'бонусы', implemented: true },
-  { id: 'pricing', label: 'тарифы' },
+  { id: 'pricing', label: 'стоимость', implemented: true },
   { id: 'founder', label: 'founder' },
-  { id: 'pause-cancel', label: 'пауза и отмена' },
   { id: 'faq', label: 'вопросы и ответы' },
 ];
 

@@ -4,8 +4,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { Navbar, type NavSectionId } from './components/Navbar';
 import { CustomScrollbar } from './components/CustomScrollbar';
+import { SectionTransitions } from './components/SectionTransitions';
 import { FeaturesSection } from './components/FeaturesSection';
 import { BonusesSection } from './components/BonusesSection';
+import { PricingSection } from './components/PricingSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -81,29 +83,57 @@ export default function App() {
     };
   }, []);
 
-  // Track which top-level section is currently in view via ScrollTrigger (zero per-frame layout reads)
+  // Track which top-level section is currently in view via ScrollTrigger (zero per-frame layout reads).
+  // refreshPriority: -10 guarantees these triggers compute AFTER Features & Bonuses pin-spacers exist.
   useEffect(() => {
     const bonusesEl = document.getElementById('bonuses');
-    if (!bonusesEl) return;
+    const pricingEl = document.getElementById('pricing');
+    const triggers: ScrollTrigger[] = [];
 
-    const navTrigger = ScrollTrigger.create({
-      trigger: bonusesEl,
-      start: 'top 40%',
-      onEnter: () => setActiveNav('bonuses'),
-      onLeaveBack: () => setActiveNav('features'),
-    });
+    let bonusesTrigger: ScrollTrigger | null = null;
+    let pricingTrigger: ScrollTrigger | null = null;
 
-    if (navTrigger.progress > 0) {
-      setActiveNav('bonuses');
+    const syncFromTriggers = () => {
+      if (pricingTrigger && pricingTrigger.progress > 0) {
+        setActiveNav('pricing');
+      } else if (bonusesTrigger && bonusesTrigger.progress > 0) {
+        setActiveNav('bonuses');
+      } else {
+        setActiveNav('features');
+      }
+    };
+
+    if (bonusesEl) {
+      bonusesTrigger = ScrollTrigger.create({
+        trigger: bonusesEl,
+        start: 'top 30%',
+        refreshPriority: -10,
+        onEnter: () => setActiveNav('bonuses'),
+        onLeaveBack: () => setActiveNav('features'),
+        onRefresh: syncFromTriggers,
+      });
+      triggers.push(bonusesTrigger);
+    }
+
+    if (pricingEl) {
+      pricingTrigger = ScrollTrigger.create({
+        trigger: pricingEl,
+        start: 'top 25%',
+        refreshPriority: -10,
+        onEnter: () => setActiveNav('pricing'),
+        onLeaveBack: () => setActiveNav('bonuses'),
+        onRefresh: syncFromTriggers,
+      });
+      triggers.push(pricingTrigger);
     }
 
     return () => {
-      navTrigger.kill();
+      triggers.forEach((t) => t.kill());
     };
   }, []);
 
   return (
-    <main className="min-h-screen w-full bg-[#00091a] text-white">
+    <main className="min-h-screen w-full bg-[#000517] text-white">
       {/* Persistent Top Navigation from Figma */}
       <Navbar
         activeSection={activeNav}
@@ -116,11 +146,17 @@ export default function App() {
 
       {/* Block 01: Start Hero -> Multi-Depth Card Rain -> Expanded Membership Card */}
       <FeaturesSection
-        onCtaClick={() => handleNavigate('features')}
+        onCtaClick={() => handleNavigate('pricing')}
       />
 
       {/* Block 02: Bonuses — pinned 4-stage liquid glass morph + Chromatic Prism RGB */}
       <BonusesSection onScrollToY={handleScrollToY} />
+
+      {/* Block 03: Pricing — billing switch, guarantees, and CTA */}
+      <PricingSection />
+
+      {/* Live section-seam transition controller + preview switcher */}
+      <SectionTransitions />
     </main>
   );
 }

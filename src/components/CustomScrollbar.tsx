@@ -180,10 +180,10 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
           isDragging ? 'cursor-grabbing' : 'cursor-pointer'
         }`}
       >
-        {/* Hairline Spirit glass rail */}
+        {/* Whisper-thin Spirit glass hairline rail */}
         <div
           className={`pointer-events-none absolute right-[6px] inset-y-0 rounded-full transition-all duration-200 ${
-            expanded ? 'w-[3px] opacity-100' : 'w-[2px] opacity-65'
+            expanded ? 'w-[2px] opacity-90' : 'w-px opacity-55'
           }`}
           style={{
             backgroundImage:
@@ -191,21 +191,21 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
           }}
         />
 
-        {/* Iridescent Spirit ice-cobalt thumb */}
+        {/* Slim iridescent Spirit ice-cobalt thumb */}
         <div
           ref={thumbRef}
-          className={`pointer-events-none absolute top-0 rounded-full will-change-transform transition-[width,right,box-shadow,filter] duration-200 ${
+          className={`pointer-events-none absolute right-[5.5px] top-0 rounded-full will-change-transform transition-[width,box-shadow,filter] duration-200 ${
             expanded
-              ? 'right-[5px] w-[5px] brightness-110'
-              : 'right-[5.5px] w-[3px]'
+              ? 'w-[3px] brightness-110'
+              : 'w-[2px]'
           }`}
           style={{
             height: `${MIN_THUMB_H}px`,
             backgroundImage:
               'linear-gradient(180deg, #FFFFFF 0%, #BEE4F4 22%, #648AFF 68%, #467BFF 100%)',
             boxShadow: expanded
-              ? '0 0 14px rgba(100, 138, 255, 0.72), 0 0 5px rgba(218, 255, 255, 0.65)'
-              : '0 0 10px rgba(100, 138, 255, 0.48), 0 0 3px rgba(190, 228, 244, 0.35)',
+              ? '0 0 10px rgba(100, 138, 255, 0.65), 0 0 4px rgba(218, 255, 255, 0.55)'
+              : '0 0 7px rgba(100, 138, 255, 0.42), 0 0 2px rgba(190, 228, 244, 0.3)',
           }}
         />
       </div>

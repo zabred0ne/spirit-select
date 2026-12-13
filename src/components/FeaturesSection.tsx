@@ -773,8 +773,12 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       ref={sectionRef}
       id="features"
       aria-label="Spirit Select — Главная и преимущества"
-      className="features-canvas relative flex h-svh min-h-[640px] w-full items-center justify-center overflow-hidden"
+      className="relative z-[1] h-svh min-h-[640px] w-full overflow-hidden bg-[#000517]"
     >
+      <div
+        data-transition-stage="features"
+        className="features-canvas relative flex h-full w-full items-center justify-center overflow-hidden"
+      >
       {/* Layer 0: Clean Figma geometric diagonal shard vector (24:38), constant beneath the subtle noise tile */}
       <div
         aria-hidden="true"
@@ -1113,6 +1117,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           </span>
           <span className="h-6 w-px bg-gradient-to-b from-[#d3ddf8]/70 to-transparent" />
         </div>
+      </div>
       </div>
     </section>
   );
