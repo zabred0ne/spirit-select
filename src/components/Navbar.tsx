@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CtaButton } from './CtaButton';
 
 export type NavSectionId = 'features' | 'bonuses' | 'pricing' | 'faq';
 
@@ -275,14 +276,11 @@ export function Navbar({
         </nav>
 
         <div className="flex w-full flex-col items-center gap-4">
-          <button
-            type="button"
+          <CtaButton
             tabIndex={menuOpen ? 0 : -1}
             onClick={() => handleMobileSelect('pricing')}
-            className="hero-cta-pill w-full cursor-pointer whitespace-nowrap"
-          >
-            Оформить подписку
-          </button>
+            className="w-full cursor-pointer whitespace-nowrap"
+          />
           <p className="pricing-copy m-0 text-center text-[#d3ddf8]/85 tabular-nums">
             от 350 ₽ / месяц
           </p>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { CtaButton } from './CtaButton';
 import pricingCheckboxSvg from '../assets/pricing-checkbox.svg';
 import cardAccentSilhouetteSvg from '../assets/card-accent-silhouette.svg';
 import cardSpiritTextSvg from '../assets/card-spirit-text.svg';
@@ -533,12 +534,7 @@ export function PricingSection() {
               ref={footerRef}
               className="flex w-full flex-col items-center gap-4 sm:max-w-[314px] sm:gap-[20px]"
             >
-              <button
-                type="button"
-                className="hero-cta-pill w-full cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]"
-              >
-                Оформить подписку
-              </button>
+              <CtaButton className="w-full cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]" />
 
               <p
                 aria-hidden={!isYearly}

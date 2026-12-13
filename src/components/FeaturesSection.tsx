@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { FEATURES } from '../data/features';
 import { CollectibleCard, type CardVariant } from './CollectibleCard';
+import { CtaButton } from './CtaButton';
 import featuresBgShardSvg from '../assets/features-bg-shard.svg';
 import heroSpiritTextSvg from '../assets/hero-spirit-text.svg';
 import heroSelectTextSvg from '../assets/hero-select-text.svg';
@@ -1165,13 +1166,10 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           }}
           className="mt-8 flex w-full flex-col items-center gap-4 sm:mt-10 sm:max-w-[314px] sm:gap-[20px]"
         >
-          <button
-            type="button"
+          <CtaButton
             onClick={onCtaClick}
-            className="hero-cta-pill w-full cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]"
-          >
-            Оформить подписку
-          </button>
+            className="w-full cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]"
+          />
           <p className="pricing-copy m-0 text-center text-[#d3ddf8] tabular-nums">
             от 350 ₽ / месяц
           </p>
