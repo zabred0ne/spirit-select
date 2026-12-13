@@ -1,18 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type NavSectionId = 'features' | 'bonuses' | 'pricing' | 'faq';
 
 interface NavLinkItem {
   id: NavSectionId;
   label: string;
-  implemented?: boolean;
 }
 
 const NAV_LINKS: NavLinkItem[] = [
-  { id: 'features', label: 'что входит в подписку', implemented: true },
-  { id: 'bonuses', label: 'бонусы', implemented: true },
-  { id: 'pricing', label: 'стоимость', implemented: true },
-  { id: 'faq', label: 'ответы на вопросы', implemented: true },
+  { id: 'features', label: 'что входит в подписку' },
+  { id: 'bonuses', label: 'бонусы' },
+  { id: 'pricing', label: 'стоимость' },
+  { id: 'faq', label: 'ответы на вопросы' },
 ];
 
 interface NavbarProps {
@@ -29,6 +28,7 @@ export function Navbar({
   onMenuOpenChange,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   // Hard-lock page scroll (iOS Safari + Android Chrome + Lenis + wheel) while mobile drawer is open
   useEffect(() => {
@@ -36,7 +36,10 @@ export function Navbar({
     if (!menuOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     const onResize = () => {
       if (window.innerWidth >= 768) setMenuOpen(false);
@@ -206,6 +209,7 @@ export function Navbar({
             </button>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
@@ -231,7 +235,11 @@ export function Navbar({
       {/* Full-bleed frosted obsidian Mobile Navigation Drawer (< 768px) */}
       <div
         id="mobile-nav-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Меню навигации"
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
         className={`fixed inset-0 z-40 flex touch-none overscroll-none flex-col justify-between bg-[#050710]/94 px-6 pt-28 pb-[max(32px,env(safe-area-inset-bottom))] backdrop-blur-xl transition-all duration-300 md:hidden ${
           menuOpen
             ? 'pointer-events-auto opacity-100'

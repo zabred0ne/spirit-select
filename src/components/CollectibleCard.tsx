@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId, type CSSProperties } from 'react';
 
 export type CardVariant =
   | 'obsidian'
@@ -17,7 +17,6 @@ interface CardTheme {
   starTransform?: string;
   starStops: { offset: string; color: string; opacity?: number }[];
   starGradientMatrix: string;
-  sheenOverlay?: string;
 }
 
 // Exact Figma Spirit star geometry from reveal-card-a.svg / reveal-card-b.svg (in viewBox 66 12 200 267)
@@ -155,17 +154,21 @@ interface CollectibleCardProps {
   variant: CardVariant;
 }
 
-export function CollectibleCard({ variant }: CollectibleCardProps) {
+export const CollectibleCard = memo(function CollectibleCard({
+  variant,
+}: CollectibleCardProps) {
   const gradId = useId();
   const theme = CARD_THEMES[variant];
 
   return (
     <div
       className="collectible-card relative h-full w-full overflow-hidden rounded-[14px]"
-      style={{
-        backgroundImage: theme.baseBackground,
-        boxShadow: `inset 0 0 0 1px ${theme.border}, 0 9px 21px rgba(2, 2, 8, 0.33), 0 37px 37px rgba(2, 2, 8, 0.28), 0 84px 51px rgba(2, 2, 8, 0.16)`,
-      }}
+      style={
+        {
+          backgroundImage: theme.baseBackground,
+          '--card-border': theme.border,
+        } as CSSProperties
+      }
     >
       <svg
         viewBox="66 12 200 267"
@@ -204,4 +207,4 @@ export function CollectibleCard({ variant }: CollectibleCardProps) {
       </svg>
     </div>
   );
-}
+});

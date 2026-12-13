@@ -97,8 +97,37 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
     if (!force && clamped === lastDrawnFrameRef.current) return;
 
     const canvas = canvasRef.current;
-    const img = framesRef.current[clamped];
-    if (!canvas || !img || !img.complete || img.naturalWidth === 0) return;
+    if (!canvas) return;
+
+    const frames = framesRef.current;
+    let resolvedIdx = clamped;
+    let img = frames[clamped];
+
+    // On slow mobile connections, fall back to the nearest already-loaded frame instead of freezing
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      img = null;
+      for (let offset = 1; offset <= 12; offset++) {
+        const before = clamped - offset;
+        if (before >= 0) {
+          const cand = frames[before];
+          if (cand && cand.complete && cand.naturalWidth > 0) {
+            img = cand;
+            resolvedIdx = before;
+            break;
+          }
+        }
+        const after = clamped + offset;
+        if (after < TOTAL_FRAMES) {
+          const cand = frames[after];
+          if (cand && cand.complete && cand.naturalWidth > 0) {
+            img = cand;
+            resolvedIdx = after;
+            break;
+          }
+        }
+      }
+      if (!img || (!force && resolvedIdx === lastDrawnFrameRef.current)) return;
+    }
 
     if (!ctxRef.current) {
       ctxRef.current = canvas.getContext('2d', { alpha: false });
@@ -106,11 +135,11 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
     const ctx = ctxRef.current;
     if (!ctx) return;
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    lastDrawnFrameRef.current = clamped;
+    lastDrawnFrameRef.current = resolvedIdx;
   }, []);
 
   // Staged frame preloader: fetch the 4 stage keyframes immediately, then stream the remaining 213 frames
-  // via a 6-slot concurrency pool once the browser is idle or the user scrolls toward Bonuses.
+  // via a bounded concurrency pool (4 on mobile, 6 on desktop) when scrolling near or after initial idle.
   useEffect(() => {
     let cancelled = false;
     let queueStarted = false;
@@ -152,13 +181,13 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
       queueStarted = true;
 
       let cursor = 0;
-      const CONCURRENCY = 6;
+      const concurrency = window.innerWidth < 768 ? 4 : 6;
       const pump = () => {
         if (cancelled || cursor >= remaining.length) return;
         const nextIdx = remaining[cursor++];
         loadFrame(nextIdx, pump);
       };
-      for (let w = 0; w < CONCURRENCY; w++) {
+      for (let w = 0; w < concurrency; w++) {
         pump();
       }
     };
@@ -173,12 +202,12 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
             io?.disconnect();
           }
         },
-        { rootMargin: '1600px 0px' }
+        { rootMargin: '1800px 0px' }
       );
       io.observe(sectionEl);
     }
 
-    const idleTimer = window.setTimeout(startRemainingPool, 1400);
+    const idleTimer = window.setTimeout(startRemainingPool, 2800);
 
     return () => {
       cancelled = true;
@@ -256,6 +285,31 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         drawFrame(0, true);
 
         let lastStage = 0;
+        const syncReducedStage = (progress: number, immediate = false) => {
+          const next = Math.max(
+            0,
+            Math.min(SEGMENTS, Math.round(progress * SEGMENTS))
+          );
+          if (!immediate && next === lastStage) return;
+          lastStage = next;
+          activeStageRef.current = next;
+          setActiveStage(next);
+          const keyFrame = Math.round(
+            (next / SEGMENTS) * (TOTAL_FRAMES - 1)
+          );
+          drawFrame(keyFrame, true);
+          titleEls.forEach((el, i) =>
+            immediate
+              ? gsap.set(el, { autoAlpha: i === next ? 1 : 0 })
+              : gsap.to(el, { autoAlpha: i === next ? 1 : 0, duration: 0.22 })
+          );
+          descEls.forEach((el, i) =>
+            immediate
+              ? gsap.set(el, { autoAlpha: i === next ? 1 : 0 })
+              : gsap.to(el, { autoAlpha: i === next ? 1 : 0, duration: 0.22 })
+          );
+        };
+
         const st = ScrollTrigger.create({
           trigger: sectionRef.current,
           start: 'top top',
@@ -267,30 +321,16 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
             )}`,
           pin: true,
           anticipatePin: 1,
-          onUpdate: (self) => {
-            const next = Math.max(
-              0,
-              Math.min(SEGMENTS, Math.round(self.progress * SEGMENTS))
-            );
-            if (next === lastStage) return;
-            lastStage = next;
-            activeStageRef.current = next;
-            setActiveStage(next);
-            const keyFrame = Math.round(
-              (next / SEGMENTS) * (TOTAL_FRAMES - 1)
-            );
-            drawFrame(keyFrame, true);
-            titleEls.forEach((el, i) =>
-              gsap.to(el, { autoAlpha: i === next ? 1 : 0, duration: 0.22 })
-            );
-            descEls.forEach((el, i) =>
-              gsap.to(el, { autoAlpha: i === next ? 1 : 0, duration: 0.22 })
-            );
-          },
+          onUpdate: (self) => syncReducedStage(self.progress),
+          onRefresh: (self) => syncReducedStage(self.progress, true),
         });
         pinTriggerRef.current = st;
 
+        const onReducedTeleported = () => syncReducedStage(st.progress, true);
+        window.addEventListener('spirit:teleported', onReducedTeleported);
+
         return () => {
+          window.removeEventListener('spirit:teleported', onReducedTeleported);
           pinTriggerRef.current = null;
         };
       });
@@ -320,9 +360,14 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           descSplits.push(split);
         });
 
+        let gradRafId = 0;
         const resyncGradients = () => {
-          titleEls.forEach((el, i) => {
-            syncGradientSlices(el, titleSplits[i].chars);
+          if (gradRafId) cancelAnimationFrame(gradRafId);
+          gradRafId = requestAnimationFrame(() => {
+            gradRafId = 0;
+            titleEls.forEach((el, i) => {
+              syncGradientSlices(el, titleSplits[i].chars);
+            });
           });
         };
 
@@ -492,14 +537,6 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         scrubState.progress = pinTrigger.progress;
         applyProgress(pinTrigger.progress, true);
 
-        const onTeleported = () => {
-          scrubProgressTo(pinTrigger.progress);
-          scrubProgressTo.tween.progress(1);
-          scrubState.progress = pinTrigger.progress;
-          applyProgress(pinTrigger.progress, true);
-        };
-        window.addEventListener('spirit:teleported', onTeleported);
-
         // Primary entrance choreography on dedicated outer wrappers (zero conflict with morphTl scrub!)
         const navItems = navItemRefs.current.filter(
           Boolean
@@ -648,10 +685,22 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
 
         setPreEnterState();
 
+        const onTeleported = () => {
+          scrubProgressTo(pinTrigger.progress);
+          scrubProgressTo.tween.progress(1);
+          scrubState.progress = pinTrigger.progress;
+          applyProgress(pinTrigger.progress, true);
+          if (pinTrigger.progress > 0.01 && !hasEntered) {
+            playEntrance(true);
+          }
+        };
+        window.addEventListener('spirit:teleported', onTeleported);
+
         const enterTrigger = ScrollTrigger.create({
           trigger: sectionRef.current,
           start: 'top 18%',
           onEnter: () => playEntrance(),
+          onEnterBack: () => playEntrance(),
         });
 
         const resetTrigger = ScrollTrigger.create({
@@ -673,6 +722,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
 
         return () => {
           cancelAnimationFrame(refreshRaf);
+          if (gradRafId) cancelAnimationFrame(gradRafId);
           window.removeEventListener('spirit:teleported', onTeleported);
           ro.disconnect();
           entranceTl?.kill();

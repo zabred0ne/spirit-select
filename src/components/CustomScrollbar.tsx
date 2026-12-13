@@ -8,6 +8,8 @@ interface CustomScrollbarProps {
 const MIN_THUMB_H = 52;
 const MAX_THUMB_H = 136;
 
+const DESKTOP_FINE_MQ = '(pointer: fine) and (min-width: 768px)';
+
 export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
@@ -18,9 +20,23 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
   // Cached geometry avoids forced layout reflows (scrollHeight / clientHeight) on every scroll tick
   const metricsRef = useRef({ maxScroll: 1, maxTravel: 0 });
 
+  const [enabled, setEnabled] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia(DESKTOP_FINE_MQ).matches
+      : false
+  );
   const [isScrolling, setIsScrolling] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+
+  // Only mount and attach listeners on pointer-fine desktop screens (zero overhead on mobile & iPad)
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_FINE_MQ);
+    const sync = () => setEnabled(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const updateThumbPosition = () => {
     const thumb = thumbRef.current;
@@ -57,6 +73,8 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
   };
 
   useEffect(() => {
+    if (!enabled) return;
+
     const wake = () => {
       setIsScrolling(true);
       if (hideTimerRef.current !== null) {
@@ -94,7 +112,7 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
         window.clearTimeout(hideTimerRef.current);
       }
     };
-  }, []);
+  }, [enabled]);
 
   const scrollToClientY = (clientY: number, grabOffset: number, immediate: boolean) => {
     const track = trackRef.current;
@@ -158,6 +176,8 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
     trackRef.current?.releasePointerCapture(e.pointerId);
   };
 
+  if (!enabled) return null;
+
   const active = isScrolling || isHovered || isDragging;
   const expanded = isHovered || isDragging;
 
@@ -166,7 +186,7 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
       aria-hidden="true"
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
-      className={`custom-scrollbar-shell fixed right-1.5 top-[72px] bottom-[22px] z-50 hidden w-6 select-none transition-opacity duration-300 md:block ${
+      className={`custom-scrollbar-shell fixed right-1.5 top-[72px] bottom-[22px] z-50 w-6 select-none transition-opacity duration-300 ${
         active ? 'opacity-100' : 'opacity-40'
       }`}
     >

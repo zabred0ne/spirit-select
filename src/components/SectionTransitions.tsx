@@ -45,6 +45,11 @@ export function SectionTransitions() {
     // seamProgress[i] tracks SECTION_ORDER[i] -> SECTION_ORDER[i + 1]
     const seamCount = SECTION_ORDER.length - 1;
     const seamProgress = Array.from({ length: seamCount }, () => 0);
+    let isMobile = window.innerWidth < 768;
+
+    const syncViewport = () => {
+      isMobile = window.innerWidth < 768;
+    };
 
     const applyOut = (el: HTMLElement | null, p: number) => {
       if (!el) return;
@@ -53,7 +58,7 @@ export function SectionTransitions() {
         return;
       }
       const t = easeInOutCubic(p);
-      if (window.innerWidth < 768) {
+      if (isMobile) {
         gsap.set(el, {
           y: 0,
           scale: 1,
@@ -79,7 +84,7 @@ export function SectionTransitions() {
         return;
       }
       const t = easeOutCubic(clamp01(p));
-      if (window.innerWidth < 768) {
+      if (isMobile) {
         gsap.set(el, {
           y: 0,
           scale: 1,
@@ -128,13 +133,13 @@ export function SectionTransitions() {
         trigger: inSection,
         start: 'top bottom',
         end: 'top top',
-        scrub: 0.18,
         refreshPriority: -20,
         onUpdate: (self) => {
           seamProgress[i] = self.progress;
           applyAll();
         },
         onRefresh: (self) => {
+          syncViewport();
           seamProgress[i] = self.progress;
           applyAll();
         },
@@ -145,12 +150,14 @@ export function SectionTransitions() {
     }
 
     const onTeleported = () => {
+      syncViewport();
       triggers.forEach((st, idx) => {
         seamProgress[idx] = st.progress;
       });
       applyAll();
     };
     window.addEventListener('spirit:teleported', onTeleported);
+    window.addEventListener('resize', syncViewport, { passive: true });
 
     const rafId = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
@@ -160,6 +167,7 @@ export function SectionTransitions() {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('spirit:teleported', onTeleported);
+      window.removeEventListener('resize', syncViewport);
       triggers.forEach((t) => t.kill());
       resetAll();
     };

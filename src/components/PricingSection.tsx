@@ -20,7 +20,7 @@ const PRICING_PERKS = [
 
 const PRICES: Record<
   BillingPeriod,
-  { monthlyValue: number; totalLabel: string }
+  { monthlyValue: number; totalLabel?: string }
 > = {
   yearly: {
     monthlyValue: 292,
@@ -28,7 +28,6 @@ const PRICES: Record<
   },
   monthly: {
     monthlyValue: 350,
-    totalLabel: 'Итого 350 ₽ / месяц',
   },
 };
 
@@ -333,6 +332,7 @@ export function PricingSection() {
           start: 'top 25%',
           refreshPriority: -10,
           onEnter: playEnter,
+          onEnterBack: playEnter,
           onRefresh: (self) => {
             if (window.scrollY > 0 && self.progress > 0) {
               playEnter();
@@ -370,7 +370,7 @@ export function PricingSection() {
   };
 
   const handleFounderPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || !founderTiltXToRef.current) return;
     const el = founderCardTiltRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();

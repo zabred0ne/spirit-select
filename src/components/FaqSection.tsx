@@ -143,6 +143,7 @@ export function FaqSection() {
           start: 'top 35%',
           refreshPriority: -10,
           onEnter: playEnter,
+          onEnterBack: playEnter,
           onRefresh: (self) => {
             if (window.scrollY > 0 && self.progress > 0) {
               playEnter();
@@ -163,6 +164,7 @@ export function FaqSection() {
           start: 'top 8%',
           refreshPriority: -10,
           onEnter: showShard,
+          onEnterBack: showShard,
           onLeaveBack: hideShardSmooth,
           onRefresh: (self) => {
             if (window.scrollY > 0 && self.progress > 0) {

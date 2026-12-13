@@ -329,6 +329,24 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
         const rainVisible = Array.from({ length: RAIN_CARDS.length }, () => false);
         const wingHidden = Array.from({ length: DECK_SLOTS.length }, () => false);
 
+        // Cached viewport metrics prevent synchronous layout reads (section.clientHeight) inside per-frame applyProgress
+        const layoutMetrics = {
+          scale: getCardScale(),
+          stageH: Math.max(
+            window.innerHeight,
+            section.clientHeight || window.innerHeight
+          ),
+          viewW: window.innerWidth,
+        };
+        const syncLayoutMetrics = () => {
+          layoutMetrics.scale = getCardScale();
+          layoutMetrics.stageH = Math.max(
+            window.innerHeight,
+            section.clientHeight || window.innerHeight
+          );
+          layoutMetrics.viewW = window.innerWidth;
+        };
+
         const applyProgress = (rawP: number) => {
           const p = clamp01(rawP);
 
@@ -364,13 +382,9 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           // Act 1: Multi-depth parallax card rain from TOP to BOTTOM:
           // - 24 passing RAIN_CARDS stream all the way through the viewport across 3 depth planes (far, mid, near bokeh)
           // - 13 main DECK_SLOTS emerge inside the rain, decelerate, rack-focus & converge into y = 0 at ALIGN_END_P (0.54)
-          const scaleNow = getCardScale();
-          const stageH = Math.max(
-            window.innerHeight,
-            section.clientHeight || window.innerHeight
-          );
+          const { scale: scaleNow, stageH, viewW } = layoutMetrics;
           const halfDeckViewportH = stageH / 2 / scaleNow;
-          const halfDeckViewportW = window.innerWidth / 2 / scaleNow + 140;
+          const halfDeckViewportW = viewW / 2 / scaleNow + 140;
           const baseTopY = halfDeckViewportH + 340;
 
           RAIN_CARDS.forEach((rain) => {
@@ -587,6 +601,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
             scrubProgressTo(self.progress);
           },
           onRefresh: (self) => {
+            syncLayoutMetrics();
             scrubState.progress = self.progress;
             applyProgress(self.progress);
           },
@@ -596,12 +611,14 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
         applyProgress(pinTrigger.progress);
 
         const onTeleported = () => {
+          syncLayoutMetrics();
           scrubProgressTo(pinTrigger.progress);
           scrubProgressTo.tween.progress(1);
           scrubState.progress = pinTrigger.progress;
           applyProgress(pinTrigger.progress);
         };
         window.addEventListener('spirit:teleported', onTeleported);
+        window.addEventListener('resize', syncLayoutMetrics, { passive: true });
 
         const rafId = requestAnimationFrame(() => {
           ScrollTrigger.refresh();
@@ -610,6 +627,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
         return () => {
           cancelAnimationFrame(rafId);
           window.removeEventListener('spirit:teleported', onTeleported);
+          window.removeEventListener('resize', syncLayoutMetrics);
           gsap.ticker.remove(onIdleTick);
           mountTl?.kill();
           pinTrigger.kill();
