@@ -1,28 +1,16 @@
-<svg preserveAspectRatio="xMidYMid meet" overflow="visible" style="display: block;" width="47.6626" height="49.8016" viewBox="0 0 47.6626 49.8016" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Logo icon">
-<path d="M15.2439 49.8016H39.3902L42.4553 41.7115L14.4431 6.19063L20.3943 25.7468L0 0L15.248 49.8016H15.2439Z" fill="url(#paint0_linear_0_4)"/>
-<path d="M15.2439 49.8016H39.3902L42.4553 41.7115L14.4431 6.19063L20.3943 25.7468L0 0L15.248 49.8016H15.2439Z" fill="url(#paint1_radial_0_4)" fill-opacity="0.6"/>
-<path d="M15.2439 49.8016H39.3902L42.4553 41.7115L14.4431 6.19063L20.3943 25.7468L0 0L15.248 49.8016H15.2439Z" fill="url(#paint2_radial_0_4)" fill-opacity="0.85"/>
-<path d="M15.2439 49.8016H39.3902L42.4553 41.7115L14.4431 6.19063L20.3943 25.7468L0 0L15.248 49.8016H15.2439Z" fill="#4E69C2" fill-opacity="0.14"/>
-<path id="Star" d="M47.6626 25.7469H37.2479L34.0284 15.8793L30.8089 25.7469H20.3943L28.8211 31.8439L25.6016 41.7115L34.0284 35.6144L42.4552 41.7115L39.2357 31.8439L47.6626 25.7469Z" fill="white"/>
+<svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="select-logo">
+<path id="Gradient shape" d="M16.3758 50H40.6185L43.6958 41.8777L15.5718 6.21529L21.5467 25.8494L1.07098 0L16.3798 50H16.3758Z" fill="url(#paint0_radial_hero)"/>
+<path id="Star" d="M48.9234 25.8493H38.4672L35.2348 15.9424L32.0024 25.8493H21.5462L30.0067 31.9706L26.7743 41.8775L35.2348 35.7562L43.6953 41.8775L40.4629 31.9706L48.9234 25.8493Z" fill="white"/>
 </g>
 <defs>
-<linearGradient id="paint0_linear_0_4" x1="15.0515" y1="7.94839" x2="30.1477" y2="49.7961" gradientUnits="userSpaceOnUse">
-<stop stop-color="#000000"/>
-<stop offset="0.35" stop-color="#131730"/>
-<stop offset="0.65" stop-color="#2F3B6C"/>
-<stop offset="0.9" stop-color="#567DE9"/>
-<stop offset="1" stop-color="#95ADFA"/>
-</linearGradient>
-<radialGradient id="paint1_radial_0_4" cx="0" cy="0" r="1" gradientTransform="matrix(-21.7834 -86.4698 163.815 -41.3159 16.5409 85.5073)" gradientUnits="userSpaceOnUse">
-<stop offset="0.65" stop-color="#2F3B6C" stop-opacity="0"/>
-<stop offset="0.9" stop-color="#567DE9"/>
-<stop offset="1" stop-color="#95ADFA"/>
-</radialGradient>
-<radialGradient id="paint2_radial_0_4" cx="0" cy="0" r="1" gradientTransform="matrix(45.0562 57.719 -17.7754 13.8918 -2.57382 -6.93485e-06)" gradientUnits="userSpaceOnUse">
-<stop offset="0.65" stop-color="#2F3B6C" stop-opacity="0"/>
-<stop offset="0.9" stop-color="#567DE9"/>
-<stop offset="1" stop-color="#95ADFA"/>
+<radialGradient id="paint0_radial_hero" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(2.97645 1.78571) rotate(51.5967) scale(62.2842 29.0073)">
+<stop stop-color="#3D5497"/>
+<stop offset="0.366424" stop-color="#1E274C"/>
+<stop offset="0.621624" stop-color="#1E274C"/>
+<stop offset="0.822204" stop-color="#6086F4"/>
+<stop offset="0.919227" stop-color="#C9F9FF"/>
+<stop offset="1" stop-color="white"/>
 </radialGradient>
 </defs>
 </svg>

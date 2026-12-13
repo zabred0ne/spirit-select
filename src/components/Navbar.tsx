@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CtaButton } from './CtaButton';
+import selectLogoSvg from '../assets/select-logo.svg';
 
 export type NavSectionId = 'features' | 'bonuses' | 'pricing' | 'faq';
 
@@ -96,79 +97,13 @@ export function Navbar({
             aria-label="Spirit Select — наверх"
             className="pointer-events-auto relative shrink-0 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-200 hover:scale-[1.04] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#050710]"
           >
-            <svg
-              viewBox="0 0 42 42"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-              className="block h-[36px] w-[36px] md:h-[42px] md:w-[42px]"
-            >
-              <g>
-                <path
-                  d="M13.7556 42H34.1196L36.7045 35.1772L13.0803 5.22084L18.0992 21.7135L0.899609 0L13.759 42H13.7556Z"
-                  fill="url(#nav_logo_g0)"
-                />
-                <path
-                  d="M13.7556 42H34.1196L36.7045 35.1772L13.0803 5.22084L18.0992 21.7135L0.899609 0L13.759 42H13.7556Z"
-                  fill="url(#nav_logo_g1)"
-                  fillOpacity="0.6"
-                />
-                <path
-                  d="M13.7556 42H34.1196L36.7045 35.1772L13.0803 5.22084L18.0992 21.7135L0.899609 0L13.759 42H13.7556Z"
-                  fill="url(#nav_logo_g2)"
-                  fillOpacity="0.85"
-                />
-                <path
-                  d="M13.7556 42H34.1196L36.7045 35.1772L13.0803 5.22084L18.0992 21.7135L0.899609 0L13.759 42H13.7556Z"
-                  fill="#4E69C2"
-                  fillOpacity="0.14"
-                />
-              </g>
-              <path
-                d="M41.0957 21.7134H32.3124L29.5973 13.3916L26.8821 21.7134H18.0988L25.2056 26.8553L22.4904 35.1771L29.5973 30.0352L36.7041 35.1771L33.9889 26.8553L41.0957 21.7134Z"
-                fill="white"
-              />
-              <defs>
-                <linearGradient
-                  id="nav_logo_g0"
-                  x1="13.5933"
-                  y1="6.70324"
-                  x2="26.3246"
-                  y2="41.9954"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop stopColor="#000000" />
-                  <stop offset="0.35" stopColor="#131730" />
-                  <stop offset="0.65" stopColor="#2F3B6C" />
-                  <stop offset="0.9" stopColor="#567DE9" />
-                  <stop offset="1" stopColor="#95ADFA" />
-                </linearGradient>
-                <radialGradient
-                  id="nav_logo_g1"
-                  cx="0"
-                  cy="0"
-                  r="1"
-                  gradientTransform="matrix(-18.3711 -72.9239 138.154 -34.8436 14.8495 72.1122)"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0.65" stopColor="#2F3B6C" stopOpacity="0" />
-                  <stop offset="0.9" stopColor="#567DE9" />
-                  <stop offset="1" stopColor="#95ADFA" />
-                </radialGradient>
-                <radialGradient
-                  id="nav_logo_g2"
-                  cx="0"
-                  cy="0"
-                  r="1"
-                  gradientTransform="matrix(37.9983 48.6771 -14.9909 11.7156 -1.27103 -5.84847e-06)"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0.65" stopColor="#2F3B6C" stopOpacity="0" />
-                  <stop offset="0.9" stopColor="#567DE9" />
-                  <stop offset="1" stopColor="#95ADFA" />
-                </radialGradient>
-              </defs>
-            </svg>
+            <img
+              src={selectLogoSvg}
+              alt="Spirit Select"
+              width={42}
+              height={42}
+              className="block h-[36px] w-[36px] select-none md:h-[42px] md:w-[42px]"
+            />
           </button>
 
           {/* Center: 4 navigation links on tablet/desktop */}

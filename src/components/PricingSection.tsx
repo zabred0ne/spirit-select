@@ -627,7 +627,7 @@ export function PricingSection() {
                   <img
                     src={cardLogoIconSvg}
                     alt=""
-                    width={43}
+                    width={42}
                     height={44}
                     className="block h-full w-full"
                   />

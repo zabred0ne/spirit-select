@@ -974,7 +974,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
                       <img
                         src={cardLogoIconSvg}
                         alt=""
-                        width={43}
+                        width={42}
                         height={44}
                         className="block h-full w-full"
                       />
@@ -1123,11 +1123,19 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
               className="block h-full w-full"
             />
           </div>
-          <div className="absolute inset-[-18.53%_52.08%_-0.05%_36.01%]">
+          <div
+            className="absolute"
+            style={{
+              left: '35.75%',
+              top: '-19.0476%',
+              width: '12.5%',
+              height: '119.0476%',
+            }}
+          >
             <img
               src={heroLogoIconSvg}
               alt=""
-              width={48}
+              width={50}
               height={50}
               className="block h-full w-full"
             />

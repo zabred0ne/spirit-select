@@ -1,0 +1,16 @@
+<svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="select-logo">
+<path id="Gradient shape" d="M13.7556 42H34.1196L36.7045 35.1772L13.0803 5.22084L18.0992 21.7135L0.899612 0L13.7591 42H13.7556Z" fill="url(#paint0_radial_nav)"/>
+<path id="Star" d="M41.0957 21.7134H32.3124L29.5973 13.3916L26.8821 21.7134H18.0988L25.2056 26.8553L22.4904 35.1771L29.5973 30.0352L36.7041 35.1771L33.9889 26.8553L41.0957 21.7134Z" fill="white"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_nav" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(2.5002 1.5) rotate(51.5967) scale(52.3187 24.3661)">
+<stop stop-color="#3D5497"/>
+<stop offset="0.366424" stop-color="#1E274C"/>
+<stop offset="0.621624" stop-color="#1E274C"/>
+<stop offset="0.822204" stop-color="#6086F4"/>
+<stop offset="0.919227" stop-color="#C9F9FF"/>
+<stop offset="1" stop-color="white"/>
+</radialGradient>
+</defs>
+</svg>
