@@ -466,10 +466,10 @@ html.lenis body {
   }
 }
 
-/* Bonuses responsive stage positioning (portrait vertical composition + bottom horizontal tabs on <768px, exact Figma on >=768px) */
+/* Bonuses responsive stage positioning (portrait vertical composition + horizontal text tabs on <768px, exact Figma on >=768px) */
 .bonus-desc-wrap {
-  left: 20px;
-  right: 20px;
+  left: 16px;
+  right: 16px;
   top: 66svh;
   text-align: center;
 }
@@ -477,20 +477,16 @@ html.lenis body {
 .bonus-nav-wrap {
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: max(20px, env(safe-area-inset-bottom));
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 20px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding: 10px 14px max(14px, env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(141, 170, 255, 0.14);
-  background: rgba(5, 7, 16, 0.78);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  padding: 4px 16px;
 }
 
 .bonus-nav-wrap::-webkit-scrollbar {
@@ -516,10 +512,6 @@ html.lenis body {
     gap: 4px;
     overflow: visible;
     padding: 0;
-    border-top: 0;
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 

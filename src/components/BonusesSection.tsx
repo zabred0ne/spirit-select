@@ -751,14 +751,14 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           {ACTIVE_STAGES.map(({ item }, stageIdx) => (
             <div
               key={item.id}
-              className="bonus-title-stage absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              className="bonus-title-stage absolute left-1/2 top-1/2 flex w-[calc(100vw-20px)] -translate-x-1/2 -translate-y-1/2 justify-center md:w-max"
             >
               <h2
                 ref={(el) => {
                   titleRefs.current[stageIdx] = el;
                 }}
                 aria-hidden={stageIdx !== activeStage}
-                className="bonus-title bonus-title-fallback m-0 w-fit max-w-[92vw] text-center whitespace-normal md:max-w-none md:whitespace-nowrap"
+                className="bonus-title bonus-title-fallback m-0 w-full text-center whitespace-normal md:w-fit md:whitespace-nowrap"
               >
                 {item.title}
               </h2>
@@ -791,7 +791,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         ))}
       </div>
 
-      {/* Layer 4b: Bottom-left bonus index list on desktop; horizontal bottom tab bar on mobile */}
+      {/* Layer 4b: Bottom-left bonus index list on desktop; horizontal text tabs along bottom edge on mobile */}
       <nav
         ref={navRef}
         aria-label="Список бонусов"
@@ -809,10 +809,10 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
               type="button"
               onClick={() => jumpToStage(idx)}
               aria-current={isActive ? 'step' : undefined}
-              className={`bonus-nav-item shrink-0 cursor-pointer whitespace-nowrap rounded-full border-0 px-3.5 py-2 text-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5d80e4]/70 md:rounded-none md:bg-transparent md:p-0 md:text-left md:ring-0 ${
+              className={`bonus-nav-item shrink-0 cursor-pointer border-0 bg-transparent p-0 text-left whitespace-nowrap transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5d80e4]/70 first:ml-auto last:mr-auto md:first:ml-0 md:last:mr-0 ${
                 isActive
-                  ? 'bg-[#5d80e4]/20 text-[#9db6ff] ring-1 ring-[#5d80e4]/40 md:bg-transparent md:text-[#5d80e4] md:ring-0'
-                  : 'bg-transparent text-[#d3ddf8]/80 hover:text-white md:text-[#d3ddf8]'
+                  ? 'text-[#5d80e4]'
+                  : 'text-[#d3ddf8] hover:text-white'
               }`}
             >
               {bonus.navLabel}
