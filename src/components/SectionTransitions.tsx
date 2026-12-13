@@ -52,14 +52,23 @@ export function SectionTransitions() {
         resetStage(el);
         return;
       }
-      const isMobile = window.innerWidth < 768;
       const t = easeInOutCubic(p);
+      if (window.innerWidth < 768) {
+        gsap.set(el, {
+          y: 0,
+          scale: 1,
+          opacity: lerp(1, 0.15, t),
+          filter: 'none',
+          borderRadius: '0px',
+        });
+        return;
+      }
       gsap.set(el, {
-        y: t * (isMobile ? 48 : 110),
-        scale: lerp(1, isMobile ? 0.95 : 0.91, t),
+        y: t * 110,
+        scale: lerp(1, 0.91, t),
         opacity: lerp(1, 0.28, t),
         filter: `brightness(${lerp(1, 0.55, t).toFixed(3)})`,
-        borderRadius: `${(t * (isMobile ? 20 : 28)).toFixed(1)}px`,
+        borderRadius: `${(t * 28).toFixed(1)}px`,
       });
     };
 
@@ -69,12 +78,21 @@ export function SectionTransitions() {
         resetStage(el);
         return;
       }
-      const isMobile = window.innerWidth < 768;
       const t = easeOutCubic(clamp01(p));
-      const r = lerp(isMobile ? 24 : 42, 0, t);
+      if (window.innerWidth < 768) {
+        gsap.set(el, {
+          y: 0,
+          scale: 1,
+          opacity: lerp(0.5, 1, clamp01(p * 1.5)),
+          filter: 'none',
+          borderRadius: '0px',
+        });
+        return;
+      }
+      const r = lerp(42, 0, t);
       gsap.set(el, {
         y: 0,
-        scale: lerp(isMobile ? 0.97 : 0.95, 1, t),
+        scale: lerp(0.95, 1, t),
         opacity: lerp(0.65, 1, clamp01(p * 1.8)),
         filter: 'none',
         borderRadius: `${r.toFixed(1)}px ${r.toFixed(1)}px 0px 0px`,
