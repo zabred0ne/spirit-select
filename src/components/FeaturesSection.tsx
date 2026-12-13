@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -1030,7 +1030,17 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
                             >
                               <div className="feature-accordion-inner">
                                 <p className="feature-caption m-0">
-                                  {feature.description}
+                                  {feature.descriptionLines.map((line, lineIdx) => (
+                                    <Fragment key={lineIdx}>
+                                      {lineIdx > 0 && (
+                                        <>
+                                          <br className="hidden sm:inline" />
+                                          <span className="sm:hidden"> </span>
+                                        </>
+                                      )}
+                                      {line}
+                                    </Fragment>
+                                  ))}
                                 </p>
                               </div>
                             </div>
