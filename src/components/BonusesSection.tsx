@@ -33,7 +33,7 @@ const ALL_FRAME_URLS: string[] = MORPH_CLIPS.flatMap((clip, clipIdx) => {
   const urls: string[] = [];
   for (let n = start; n <= clip.count; n++) {
     urls.push(
-      `${import.meta.env.BASE_URL}frames/${clip.folder}/frame_${String(n).padStart(3, '0')}.webp?v=2`
+      `${import.meta.env.BASE_URL}frames/${clip.folder}/frame_${String(n).padStart(3, '0')}.webp?v=3`
     );
   }
   return urls;
@@ -130,10 +130,11 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
     }
 
     if (!ctxRef.current) {
-      ctxRef.current = canvas.getContext('2d', { alpha: false });
+      ctxRef.current = canvas.getContext('2d', { alpha: true });
     }
     const ctx = ctxRef.current;
     if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     lastDrawnFrameRef.current = resolvedIdx;
   }, []);
