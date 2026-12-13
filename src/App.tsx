@@ -198,6 +198,14 @@ export default function App() {
     };
   }, []);
 
+  const handleMenuOpenChange = useCallback((open: boolean) => {
+    if (open) {
+      lenisRef.current?.stop();
+    } else {
+      lenisRef.current?.start();
+    }
+  }, []);
+
   return (
     <main className="min-h-screen w-full bg-[#050710] text-white">
       {/* Persistent Top Navigation from Figma */}
@@ -205,6 +213,7 @@ export default function App() {
         activeSection={activeNav}
         onNavigate={handleNavigate}
         onScrollTop={() => teleportToY(0)}
+        onMenuOpenChange={handleMenuOpenChange}
       />
 
       {/* Quick cross-fade veil sitting just under the Navbar during instant anchor jumps */}
