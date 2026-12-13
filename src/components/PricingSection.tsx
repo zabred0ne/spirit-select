@@ -562,7 +562,7 @@ export function PricingSection() {
               onPointerMove={handleFounderPointerMove}
               onPointerLeave={handleFounderPointerLeave}
               aria-label="Spirit Select Founder Card #7355"
-              className="founder-card-surface founder-card-shadow relative aspect-[3/2] w-full overflow-hidden rounded-[14px] will-change-transform select-none"
+              className="founder-card-surface founder-card-shadow relative z-[1] aspect-[3/2] w-full overflow-hidden rounded-[14px] will-change-transform select-none"
             >
               {/* Crisp Vector Spirit Star Shard (exact Figma 35:741 proportional placement on 600x400) */}
               <div
@@ -654,8 +654,8 @@ export function PricingSection() {
               />
             </div>
 
-            {/* Founder Copy Block (node 35:876) */}
-            <div className="flex w-full flex-col items-start gap-[10px] px-[6px]">
+            {/* Founder Copy Block (node 35:876) — elevated above card ambient shadow */}
+            <div className="relative z-20 flex w-full flex-col items-start gap-[10px] px-[6px]">
               <h3 className="founder-title m-0 w-full">
                 Founder. Первая волна
               </h3>

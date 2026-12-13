@@ -147,6 +147,39 @@ html.lenis body {
   }
 }
 
+/* Smooth periodic downward drop-in motion for the Hero scroll chevron */
+@keyframes scroll-chevron-drop {
+  0%,
+  18% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.85;
+  }
+  52% {
+    transform: translate3d(0, 7px, 0);
+    opacity: 0.08;
+  }
+  58% {
+    transform: translate3d(0, -5px, 0);
+    opacity: 0;
+  }
+  84%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.85;
+  }
+}
+
+.scroll-hint-chevron {
+  animation: scroll-chevron-drop 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint-chevron {
+    animation: none !important;
+  }
+}
+
 /* Exact Figma Features BG (24:37 / 15:411): 5-stop vertical gradient + monotone 0.5px grain tile over diagonal shard */
 .features-canvas {
   background-image: linear-gradient(
@@ -499,7 +532,7 @@ html.lenis body {
 .bonus-desc-wrap {
   left: 16px;
   right: 16px;
-  top: 62svh;
+  top: calc(29lvh + 50dvh - 26px);
   text-align: center;
 }
 

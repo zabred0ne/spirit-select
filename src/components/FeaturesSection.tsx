@@ -1158,12 +1158,27 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       >
         <div
           ref={scrollHintInnerRef}
-          className="flex flex-col items-center gap-2 opacity-0"
+          className="flex flex-col items-center gap-1.5 opacity-0"
         >
           <span className="text-[11px] font-medium tracking-[0.14em] text-[#d3ddf8]/80 uppercase">
             Листай вниз
           </span>
-          <span className="h-6 w-px bg-gradient-to-b from-[#d3ddf8]/70 to-transparent" />
+          <svg
+            width="18"
+            height="12"
+            viewBox="0 0 18 12"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="scroll-hint-chevron block text-[#d3ddf8]"
+          >
+            <path
+              d="M2 2.5L9 9.5L16 2.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
       </div>
       </div>

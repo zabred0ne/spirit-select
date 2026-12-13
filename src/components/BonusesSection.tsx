@@ -779,7 +779,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
               descRefs.current[stageIdx] = el;
             }}
             aria-hidden={stageIdx !== activeStage}
-            className="bonus-desc absolute top-0 left-0 m-0 w-full text-pretty"
+            className="bonus-desc absolute top-1/2 left-0 m-0 w-full -translate-y-1/2 text-pretty md:top-0 md:translate-y-0"
           >
             {item.descriptionLines.map((line, lineIdx) => (
               <Fragment key={lineIdx}>
