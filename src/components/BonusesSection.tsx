@@ -4,19 +4,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { BONUSES } from '../data/bonuses';
+import { FramePackStore, type PackClipSpec } from '../lib/framePackStore';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
-interface MorphClipConfig {
-  folder: string;
-  count: number;
-}
-
-// Seamless chain of all 3 glass morph clips (end frame of clip N matches start frame of clip N+1)
-const MORPH_CLIPS: MorphClipConfig[] = [
-  { folder: 'perks-to-chat', count: 73 },
-  { folder: 'chat-to-praks', count: 73 },
-  { folder: 'praks-to-vault', count: 73 },
+// Seamless chain of all 3 deduplicated SPK1 binary WebP packs (73 + 72 + 72 = 217 unique frames)
+const PACK_CLIPS: PackClipSpec[] = [
+  { name: 'perks-to-chat', count: 73 },
+  { name: 'chat-to-praks', count: 72 },
+  { name: 'praks-to-vault', count: 72 },
 ];
 
 // All 4 Bonuses stages paired 1:1 with the morph clip endpoints (3 clips -> 4 stages)
@@ -26,20 +22,10 @@ const ACTIVE_STAGES = BONUSES.map((item, bonusIndex) => ({
 }));
 
 const SEGMENTS = ACTIVE_STAGES.length - 1;
-
-// Build flat deduplicated frame URL list (skipping frame_001 on subsequent clips to avoid duplicate seam frame)
-const ALL_FRAME_URLS: string[] = MORPH_CLIPS.flatMap((clip, clipIdx) => {
-  const start = clipIdx === 0 ? 1 : 2;
-  const urls: string[] = [];
-  for (let n = start; n <= clip.count; n++) {
-    urls.push(
-      `${import.meta.env.BASE_URL}frames/${clip.folder}/frame_${String(n).padStart(3, '0')}.webp?v=3`
-    );
-  }
-  return urls;
-});
-
-const TOTAL_FRAMES = ALL_FRAME_URLS.length;
+const TOTAL_FRAMES = PACK_CLIPS.reduce((sum, clip) => sum + clip.count, 0);
+const KEYFRAME_INDICES = Array.from({ length: SEGMENTS + 1 }, (_, s) =>
+  Math.round((s / SEGMENTS) * (TOTAL_FRAMES - 1))
+);
 
 function syncGradientSlices(titleEl: HTMLElement, chars: Element[]) {
   if (!chars.length) return;
@@ -82,11 +68,14 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
 
   const pinTriggerRef = useRef<ScrollTrigger | null>(null);
   const activeStageRef = useRef<number>(0);
-  const framesRef = useRef<(HTMLImageElement | null)[]>(
-    Array.from({ length: TOTAL_FRAMES }, () => null)
-  );
+  const storeRef = useRef<FramePackStore | null>(null);
   const targetFrameRef = useRef<number>(0);
   const lastDrawnFrameRef = useRef<number>(-1);
+
+  const [isMobileTier] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  );
+  const canvasSize = isMobileTier ? 600 : 940;
 
   const [activeStage, setActiveStage] = useState(0);
   const [fontsReady, setFontsReady] = useState(false);
@@ -97,36 +86,12 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
     if (!force && clamped === lastDrawnFrameRef.current) return;
 
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const store = storeRef.current;
+    if (!canvas || !store) return;
 
-    const frames = framesRef.current;
-    let resolvedIdx = clamped;
-    let img = frames[clamped];
-
-    // On slow mobile connections, fall back to the nearest already-loaded frame instead of freezing
-    if (!img || !img.complete || img.naturalWidth === 0) {
-      img = null;
-      for (let offset = 1; offset <= 12; offset++) {
-        const before = clamped - offset;
-        if (before >= 0) {
-          const cand = frames[before];
-          if (cand && cand.complete && cand.naturalWidth > 0) {
-            img = cand;
-            resolvedIdx = before;
-            break;
-          }
-        }
-        const after = clamped + offset;
-        if (after < TOTAL_FRAMES) {
-          const cand = frames[after];
-          if (cand && cand.complete && cand.naturalWidth > 0) {
-            img = cand;
-            resolvedIdx = after;
-            break;
-          }
-        }
-      }
-      if (!img || (!force && resolvedIdx === lastDrawnFrameRef.current)) return;
+    const { drawable, resolvedIdx } = store.requestFrame(clamped);
+    if (!drawable || (!force && resolvedIdx === lastDrawnFrameRef.current)) {
+      return;
     }
 
     if (!ctxRef.current) {
@@ -135,62 +100,34 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
     const ctx = ctxRef.current;
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(drawable, 0, 0, canvas.width, canvas.height);
     lastDrawnFrameRef.current = resolvedIdx;
   }, []);
 
-  // Staged frame preloader: fetch the 4 stage keyframes immediately, then stream the remaining 213 frames
-  // via a bounded concurrency pool (4 on mobile, 6 on desktop) when scrolling near or after initial idle.
+  // Binary SPK1 pack loader with off-main-thread createImageBitmap decoding & bounded LRU GPU memory:
+  // Fetches 4 tiny keyframes immediately, then streams 3 pack files (mobile 600px ~5.7MB, desktop 940px ~10MB).
   useEffect(() => {
-    let cancelled = false;
-    let queueStarted = false;
-
-    const loadFrame = (i: number, onDone?: () => void) => {
-      if (cancelled || framesRef.current[i]) {
-        onDone?.();
-        return;
-      }
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        if (cancelled) return;
-        framesRef.current[i] = img;
-        if (i === targetFrameRef.current) {
-          drawFrame(i, true);
+    const store = new FramePackStore({
+      baseUrl: import.meta.env.BASE_URL,
+      tier: isMobileTier ? 'mobile' : 'desktop',
+      clips: PACK_CLIPS,
+      keyframeIndices: KEYFRAME_INDICES,
+      maxBitmaps: isMobileTier ? 44 : 84,
+      decodeConcurrency: isMobileTier ? 2 : 4,
+      onFrameReady: (readyIdx) => {
+        if (
+          readyIdx === targetFrameRef.current ||
+          lastDrawnFrameRef.current !== targetFrameRef.current
+        ) {
+          drawFrame(targetFrameRef.current, true);
         }
-        onDone?.();
-      };
-      img.onerror = () => {
-        onDone?.();
-      };
-      img.src = ALL_FRAME_URLS[i];
-    };
+      },
+    });
+    storeRef.current = store;
+    store.loadKeyframes();
 
-    const keyIndices = new Set<number>();
-    for (let s = 0; s <= SEGMENTS; s++) {
-      keyIndices.add(Math.round((s / SEGMENTS) * (TOTAL_FRAMES - 1)));
-    }
-    keyIndices.forEach((idx) => loadFrame(idx));
-
-    const remaining: number[] = [];
-    for (let i = 0; i < TOTAL_FRAMES; i++) {
-      if (!keyIndices.has(i)) remaining.push(i);
-    }
-
-    const startRemainingPool = () => {
-      if (queueStarted || cancelled) return;
-      queueStarted = true;
-
-      let cursor = 0;
-      const concurrency = window.innerWidth < 768 ? 4 : 6;
-      const pump = () => {
-        if (cancelled || cursor >= remaining.length) return;
-        const nextIdx = remaining[cursor++];
-        loadFrame(nextIdx, pump);
-      };
-      for (let w = 0; w < concurrency; w++) {
-        pump();
-      }
+    const startPacks = () => {
+      store.startPacks();
     };
 
     const sectionEl = sectionRef.current;
@@ -199,7 +136,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
       io = new IntersectionObserver(
         (entries) => {
           if (entries[0]?.isIntersecting) {
-            startRemainingPool();
+            startPacks();
             io?.disconnect();
           }
         },
@@ -208,16 +145,17 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
       io.observe(sectionEl);
     }
 
-    const idleTimer = window.setTimeout(startRemainingPool, 2800);
+    const idleTimer = window.setTimeout(startPacks, 2200);
 
     return () => {
-      cancelled = true;
       io?.disconnect();
       window.clearTimeout(idleTimer);
       ctxRef.current = null;
-      framesRef.current.fill(null);
+      lastDrawnFrameRef.current = -1;
+      store.dispose();
+      storeRef.current = null;
     };
-  }, [drawFrame]);
+  }, [drawFrame, isMobileTier]);
 
   useEffect(() => {
     let cancelled = false;
@@ -783,8 +721,8 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         <div ref={videoWrapRef} className="flex items-center justify-center">
           <canvas
             ref={canvasRef}
-            width={940}
-            height={940}
+            width={canvasSize}
+            height={canvasSize}
             className="bonus-video-canvas block select-none"
           />
         </div>
