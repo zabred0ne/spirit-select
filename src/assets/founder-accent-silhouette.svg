@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1624" height="1537" viewBox="0 0 1624 1537" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Accent silhouette">
+<path d="M1003.67 587.082L811.986 0L620.302 587.082L0 587.082L1313.82 1537L1122.14 949.918L1623.97 587.082L1003.67 587.082Z" fill="url(#paint0_linear_0_21)"/>
+<path d="M620.33 587.082L812.014 0L1003.7 587.082L1624 587.082L310.179 1537L501.863 949.918L0.0280658 587.082L620.33 587.082Z" fill="url(#paint1_linear_0_21)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_21" x1="554.5" y1="1157.5" x2="314.5" y2="1537" gradientUnits="userSpaceOnUse">
+<stop stop-color="#021152" stop-opacity="0"/>
+<stop offset="1" stop-color="#0B2076" stop-opacity="0.4"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_21" x1="554.5" y1="1157.5" x2="314.5" y2="1537" gradientUnits="userSpaceOnUse">
+<stop stop-color="#021152" stop-opacity="0"/>
+<stop offset="1" stop-color="#0B2076" stop-opacity="0.4"/>
+</linearGradient>
+</defs>
+</svg>

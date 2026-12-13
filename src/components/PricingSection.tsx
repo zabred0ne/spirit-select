@@ -4,10 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { CtaButton } from './CtaButton';
 import pricingCheckboxSvg from '../assets/pricing-checkbox.svg';
-import cardAccentSilhouetteSvg from '../assets/card-accent-silhouette.svg';
-import cardSpiritTextSvg from '../assets/card-spirit-text.svg';
-import cardSelectTextSvg from '../assets/card-select-text.svg';
-import cardLogoIconSvg from '../assets/card-logo-icon.svg';
+import founderAccentSilhouetteSvg from '../assets/founder-accent-silhouette.svg';
+import founderLogoSvg from '../assets/founder-logo.svg';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -552,7 +550,7 @@ export function PricingSection() {
             id="founder"
             className="founder-panel flex w-full max-w-[500px] shrink-0 flex-col items-center justify-between gap-6 rounded-[24px] p-6 sm:gap-8 sm:rounded-[30px] sm:p-[42px] lg:h-[594px]"
           >
-            {/* Live Vector + Dithered Horizontal Founder Card (exact Figma 35:740: zero banding, unclipped 1px rim) */}
+            {/* Live Vector + Dithered Horizontal Founder Card (exact Figma 41:1323: icy platinum gradient, dark wordmark, unclipped 1px rim) */}
             <div
               ref={founderCardTiltRef}
               onPointerMove={handleFounderPointerMove}
@@ -560,7 +558,7 @@ export function PricingSection() {
               aria-label="Spirit Select Founder Card #7355"
               className="founder-card-surface founder-card-shadow relative z-[1] aspect-[3/2] w-full overflow-hidden rounded-[14px] will-change-transform select-none"
             >
-              {/* Crisp Vector Spirit Star Shard (exact Figma 35:741 proportional placement on 600x400) */}
+              {/* Crisp Vector Spirit Star Shard (exact Figma 41:1324 proportional placement on 600x400) */}
               <div
                 ref={founderAccentRef}
                 aria-hidden="true"
@@ -573,7 +571,7 @@ export function PricingSection() {
                 }}
               >
                 <img
-                  src={cardAccentSilhouetteSvg}
+                  src={founderAccentSilhouetteSvg}
                   alt=""
                   width={1624}
                   height={1537}
@@ -581,63 +579,43 @@ export function PricingSection() {
                 />
               </div>
 
-              {/* Subtle film dither overlay eliminates 8-bit gradient banding on dark OLED displays */}
+              {/* Subtle film dither overlay keeps the light ice gradient silky smooth */}
               <div
                 aria-hidden="true"
                 className="founder-card-grain pointer-events-none absolute inset-0 z-[1]"
               />
 
-              {/* Interactive specular sheen */}
+              {/* Interactive pearlescent specular sheen */}
               <div
                 ref={founderSheenRef}
                 aria-hidden="true"
-                className="card-sheen pointer-events-none absolute inset-0 z-[2] opacity-0 transition-opacity duration-300"
+                className="founder-card-sheen pointer-events-none absolute inset-0 z-[2] opacity-0 transition-opacity duration-300"
               />
 
-              {/* Crisp Vector SPIRIT ★ SELECT Wordmark (exact Figma 35:906 on 600x400) */}
+              {/* Crisp Dark Monochrome SPIRIT ★ SELECT Wordmark (exact Figma 41:1391: 167x72 at left 41, top 31 on 600x400) */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute z-10"
                 style={{
-                  left: '7%',
-                  top: '8%',
-                  width: '27.31%',
+                  left: '6.8333%',
+                  top: '7.75%',
+                  width: '27.8333%',
                   height: '18%',
                 }}
               >
-                <div className="absolute inset-[9.67%_26%_38.22%_0]">
-                  <img
-                    src={cardSpiritTextSvg}
-                    alt=""
-                    width={121}
-                    height={38}
-                    className="block h-full w-full"
-                  />
-                </div>
-                <div className="absolute inset-[76.89%_2.56%_0_0]">
-                  <img
-                    src={cardSelectTextSvg}
-                    alt=""
-                    width={160}
-                    height={17}
-                    className="block h-full w-full"
-                  />
-                </div>
-                <div className="absolute inset-[0_0_38.22%_74%]">
-                  <img
-                    src={cardLogoIconSvg}
-                    alt=""
-                    width={42}
-                    height={44}
-                    className="block h-full w-full"
-                  />
-                </div>
+                <img
+                  src={founderLogoSvg}
+                  alt=""
+                  width={167}
+                  height={72}
+                  className="block h-full w-full"
+                />
               </div>
 
-              {/* Crisp live Geist Mono Footer (exact Figma 35:742) */}
+              {/* Crisp live Geist Mono Footer (exact Figma 41:1325: #261800) */}
               <div
                 aria-hidden="true"
-                className="founder-card-mono pointer-events-none absolute inset-x-[6.83%] bottom-[10.75%] z-10 flex items-center justify-between whitespace-nowrap"
+                className="founder-card-mono pointer-events-none absolute right-[7.17%] bottom-[10.75%] left-[6.83%] z-10 flex items-center justify-between whitespace-nowrap"
               >
                 <span>FOUNDER</span>
                 <span className="tabular-nums">7355</span>
@@ -646,7 +624,7 @@ export function PricingSection() {
               {/* Crisp unclipped 1px inner border ring painted cleanly above every corner */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 rounded-[14px] ring-1 ring-inset ring-[#91cfff]/20"
+                className="pointer-events-none absolute inset-0 z-20 rounded-[14px] ring-1 ring-inset ring-[#d7fcff]/30"
               />
             </div>
 

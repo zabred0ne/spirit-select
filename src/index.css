@@ -892,9 +892,9 @@ html.lenis body {
 .founder-card-surface {
   background-image: linear-gradient(
     151.81447665173897deg,
-    rgb(10, 13, 29) 0%,
-    rgb(25, 32, 60) 50%,
-    rgb(10, 13, 29) 100%
+    rgb(162, 191, 255) 0%,
+    rgb(218, 255, 255) 50%,
+    rgb(162, 191, 255) 100%
   );
   transform-style: preserve-3d;
 }
@@ -903,7 +903,16 @@ html.lenis body {
   background-image: url('./assets/noise-tile.png');
   background-size: 128px 128px;
   background-repeat: repeat;
-  opacity: 0.75;
+  opacity: 0.25;
+}
+
+.founder-card-sheen {
+  background: radial-gradient(
+    460px circle at var(--sx, 50%) var(--sy, 50%),
+    rgba(255, 255, 255, 0.56),
+    rgba(218, 255, 255, 0.16) 40%,
+    transparent 70%
+  );
 }
 
 .founder-card-mono {
@@ -913,8 +922,7 @@ html.lenis body {
   line-height: 1.2;
   letter-spacing: 0.08em;
   font-feature-settings: normal;
-  color: #d3ddf8;
-  text-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.8);
+  color: #261800;
 }
 
 .founder-card-shadow {
