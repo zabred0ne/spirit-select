@@ -10,10 +10,8 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-const SEAMS: { outId: string; inId: string }[] = [
-  { outId: 'features', inId: 'bonuses' },
-  { outId: 'bonuses', inId: 'pricing' },
-];
+// Ordered section IDs sharing the unified parallax depth Curtain transition
+const SECTION_ORDER = ['features', 'bonuses', 'pricing', 'faq'] as const;
 
 function resetStage(el: HTMLElement | null) {
   if (!el) return;
@@ -22,7 +20,7 @@ function resetStage(el: HTMLElement | null) {
   });
 }
 
-// Parallax depth curtain between sections:
+// Unified parallax depth Curtain between every section:
 // outgoing section recedes softly in scale & brightness while incoming section glides over with softening rounded top corners.
 export function SectionTransitions() {
   useEffect(() => {
@@ -44,7 +42,9 @@ export function SectionTransitions() {
     };
     resetAll();
 
-    const seamProgress = SEAMS.map(() => 0);
+    // seamProgress[i] tracks SECTION_ORDER[i] -> SECTION_ORDER[i + 1]
+    const seamCount = SECTION_ORDER.length - 1;
+    const seamProgress = Array.from({ length: seamCount }, () => 0);
 
     const applyOut = (el: HTMLElement | null, p: number) => {
       if (!el) return;
@@ -52,13 +52,14 @@ export function SectionTransitions() {
         resetStage(el);
         return;
       }
+      const isMobile = window.innerWidth < 768;
       const t = easeInOutCubic(p);
       gsap.set(el, {
-        y: t * 110,
-        scale: lerp(1, 0.91, t),
+        y: t * (isMobile ? 48 : 110),
+        scale: lerp(1, isMobile ? 0.95 : 0.91, t),
         opacity: lerp(1, 0.28, t),
         filter: `brightness(${lerp(1, 0.55, t).toFixed(3)})`,
-        borderRadius: `${(t * 28).toFixed(1)}px`,
+        borderRadius: `${(t * (isMobile ? 20 : 28)).toFixed(1)}px`,
       });
     };
 
@@ -68,11 +69,12 @@ export function SectionTransitions() {
         resetStage(el);
         return;
       }
+      const isMobile = window.innerWidth < 768;
       const t = easeOutCubic(clamp01(p));
-      const r = lerp(42, 0, t);
+      const r = lerp(isMobile ? 24 : 42, 0, t);
       gsap.set(el, {
         y: 0,
-        scale: lerp(0.95, 1, t),
+        scale: lerp(isMobile ? 0.97 : 0.95, 1, t),
         opacity: lerp(0.65, 1, clamp01(p * 1.8)),
         filter: 'none',
         borderRadius: `${r.toFixed(1)}px ${r.toFixed(1)}px 0px 0px`,
@@ -80,29 +82,29 @@ export function SectionTransitions() {
     };
 
     const applyAll = () => {
-      const p0 = seamProgress[0]; // features -> bonuses
-      const p1 = seamProgress[1]; // bonuses -> pricing
+      SECTION_ORDER.forEach((id, idx) => {
+        const stage = stages.get(id) ?? null;
+        if (!stage) return;
 
-      const featuresStage = stages.get('features') ?? null;
-      const bonusesStage = stages.get('bonuses') ?? null;
-      const pricingStage = stages.get('pricing') ?? null;
+        const inP = idx > 0 ? seamProgress[idx - 1] : 1;
+        const outP = idx < seamCount ? seamProgress[idx] : 0;
 
-      applyOut(featuresStage, p0);
-
-      if (p1 > 0.001) {
-        applyOut(bonusesStage, p1);
-      } else {
-        applyIn(bonusesStage, p0);
-      }
-
-      applyIn(pricingStage, p1);
+        if (outP > 0.001) {
+          applyOut(stage, outP);
+        } else if (idx > 0) {
+          applyIn(stage, inP);
+        } else {
+          resetStage(stage);
+        }
+      });
     };
 
     const triggers: ScrollTrigger[] = [];
 
-    SEAMS.forEach((seam, idx) => {
-      const inSection = document.getElementById(seam.inId);
-      if (!inSection) return;
+    for (let i = 0; i < seamCount; i++) {
+      const inId = SECTION_ORDER[i + 1];
+      const inSection = document.getElementById(inId);
+      if (!inSection) continue;
 
       const st = ScrollTrigger.create({
         trigger: inSection,
@@ -111,18 +113,26 @@ export function SectionTransitions() {
         scrub: 0.18,
         refreshPriority: -20,
         onUpdate: (self) => {
-          seamProgress[idx] = self.progress;
+          seamProgress[i] = self.progress;
           applyAll();
         },
         onRefresh: (self) => {
-          seamProgress[idx] = self.progress;
+          seamProgress[i] = self.progress;
           applyAll();
         },
       });
 
-      seamProgress[idx] = st.progress;
+      seamProgress[i] = st.progress;
       triggers.push(st);
-    });
+    }
+
+    const onTeleported = () => {
+      triggers.forEach((st, idx) => {
+        seamProgress[idx] = st.progress;
+      });
+      applyAll();
+    };
+    window.addEventListener('spirit:teleported', onTeleported);
 
     const rafId = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
@@ -131,6 +141,7 @@ export function SectionTransitions() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener('spirit:teleported', onTeleported);
       triggers.forEach((t) => t.kill());
       resetAll();
     };

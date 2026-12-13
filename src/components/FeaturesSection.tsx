@@ -105,9 +105,13 @@ const RAIN_CARDS: RainCard[] = [
 ];
 
 const getCardScale = () => {
-  const availH = window.innerHeight - 116;
-  const availW = window.innerWidth - 32;
-  return Math.max(0.45, Number(Math.min(1, availH / 800, availW / 600).toFixed(4)));
+  const isCompact = window.innerWidth < 640;
+  const availH = window.innerHeight - (isCompact ? 92 : 116);
+  const availW = window.innerWidth - (isCompact ? 24 : 32);
+  return Math.max(
+    0.42,
+    Number(Math.min(1, availH / 800, availW / 600).toFixed(4))
+  );
 };
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -360,14 +364,19 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           // Act 1: Multi-depth parallax card rain from TOP to BOTTOM:
           // - 24 passing RAIN_CARDS stream all the way through the viewport across 3 depth planes (far, mid, near bokeh)
           // - 13 main DECK_SLOTS emerge inside the rain, decelerate, rack-focus & converge into y = 0 at ALIGN_END_P (0.54)
-          const halfDeckViewportH = window.innerHeight / 2 / getCardScale();
+          const scaleNow = getCardScale();
+          const halfDeckViewportH = window.innerHeight / 2 / scaleNow;
+          const halfDeckViewportW = window.innerWidth / 2 / scaleNow + 140;
           const baseTopY = halfDeckViewportH + 340;
 
           RAIN_CARDS.forEach((rain) => {
             const el = rainRefs.current[rain.index];
             if (!el) return;
 
-            if (p <= rain.startP || p >= rain.endP) {
+            const offscreenX =
+              Math.abs(rain.x) - 120 * rain.scale > halfDeckViewportW;
+
+            if (offscreenX || p <= rain.startP || p >= rain.endP) {
               if (rainVisible[rain.index]) {
                 rainVisible[rain.index] = false;
                 gsap.set(el, {
@@ -420,9 +429,6 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
               }
             }
 
-            const wasHidden = wingHidden[slot.index];
-            wingHidden[slot.index] = false;
-
             const localT = clamp01(
               (p - slot.startP) / (ALIGN_END_P - slot.startP)
             );
@@ -448,7 +454,22 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
               const dir = Math.sign(slot.lineOffsetIndex);
               x += dir * (540 + dist * 60) * partT;
               opacity = 1 - clamp01((partT - 0.45) / 0.55);
+
+              if (Math.abs(x) - 130 * scale > halfDeckViewportW) {
+                if (!wingHidden[slot.index]) {
+                  wingHidden[slot.index] = true;
+                  gsap.set(el, {
+                    visibility: 'hidden',
+                    opacity: 0,
+                    filter: 'none',
+                  });
+                }
+                return;
+              }
             }
+
+            const wasHidden = wingHidden[slot.index];
+            wingHidden[slot.index] = false;
 
             gsap.set(el, {
               ...(wasHidden ? { visibility: 'visible' } : {}),
@@ -552,7 +573,10 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
         const pinTrigger = ScrollTrigger.create({
           trigger: section,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * 2.75)}`,
+          end: () =>
+            `+=${Math.round(
+              window.innerHeight * (window.innerWidth < 768 ? 2.15 : 2.75)
+            )}`,
           pin: true,
           anticipatePin: 1,
           onUpdate: (self) => {
@@ -567,12 +591,21 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
         scrubState.progress = pinTrigger.progress;
         applyProgress(pinTrigger.progress);
 
+        const onTeleported = () => {
+          scrubProgressTo(pinTrigger.progress);
+          scrubProgressTo.tween.progress(1);
+          scrubState.progress = pinTrigger.progress;
+          applyProgress(pinTrigger.progress);
+        };
+        window.addEventListener('spirit:teleported', onTeleported);
+
         const rafId = requestAnimationFrame(() => {
           ScrollTrigger.refresh();
         });
 
         return () => {
           cancelAnimationFrame(rafId);
+          window.removeEventListener('spirit:teleported', onTeleported);
           gsap.ticker.remove(onIdleTick);
           mountTl?.kill();
           pinTrigger.kill();
@@ -698,13 +731,13 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
     setActiveIndex(idx);
   }, []);
 
-  const handleCardPointerEnter = () => {
-    if (!isExpandedRef.current) return;
+  const handleCardPointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' || !isExpandedRef.current) return;
     isPointerOverCardRef.current = true;
   };
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isExpandedRef.current) return;
+    if (e.pointerType === 'touch' || !isExpandedRef.current) return;
     isPointerOverCardRef.current = true;
     const host = slotRefs.current[HERO_INDEX] ?? cardRef.current;
     if (!host) return;
@@ -725,7 +758,8 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
     sheenAlphaToRef.current?.(1);
   };
 
-  const handleCardPointerLeave = () => {
+  const handleCardPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     isPointerOverCardRef.current = false;
     if (!isExpandedRef.current) {
       idleBlendRef.current = 0;
@@ -742,12 +776,20 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
   };
 
   const handleListMouseEnter = () => {
-    if (!isExpandedRef.current) return;
+    if (
+      !isExpandedRef.current ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
     isHoveredRef.current = true;
     progressTweenRef.current?.pause();
   };
 
   const handleListMouseLeave = () => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
     isHoveredRef.current = false;
     if (isInViewRef.current) {
       progressTweenRef.current?.resume();
@@ -773,7 +815,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       ref={sectionRef}
       id="features"
       aria-label="Spirit Select — Главная и преимущества"
-      className="relative z-[1] h-svh min-h-[640px] w-full overflow-hidden bg-[#000517]"
+      className="relative z-[1] h-svh min-h-[560px] w-full overflow-hidden bg-[#050710]"
     >
       <div
         data-transition-stage="features"
@@ -881,35 +923,35 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
                     className="card-sheen pointer-events-none absolute inset-0 z-[1] opacity-0"
                   />
 
-                  {/* Top-left Spirit Select full wordmark */}
+                  {/* Top-left Spirit Select full wordmark (exact Figma 35:1002: 164x72 at left 42, top 32) */}
                   <div
                     ref={logoRef}
-                    className="pointer-events-none absolute left-[41px] top-[31px] z-10 h-[72px] w-[138px] select-none"
+                    className="pointer-events-none absolute left-[42px] top-[32px] z-10 h-[72px] w-[164px] select-none"
                     aria-label="Spirit Select"
                   >
-                    <div className="absolute inset-[9.66%_26.49%_38.21%_0]">
+                    <div className="absolute inset-[9.67%_26%_38.22%_0]">
                       <img
                         src={cardSpiritTextSvg}
                         alt=""
-                        width={101}
+                        width={121}
                         height={38}
                         className="block h-full w-full"
                       />
                     </div>
-                    <div className="absolute inset-[76.87%_3.2%_0_0]">
+                    <div className="absolute inset-[76.89%_2.56%_0_0]">
                       <img
                         src={cardSelectTextSvg}
                         alt=""
-                        width={134}
+                        width={160}
                         height={17}
                         className="block h-full w-full"
                       />
                     </div>
-                    <div className="absolute inset-[0_0.66%_38.21%_73.51%]">
+                    <div className="absolute inset-[0_0_38.22%_74%]">
                       <img
                         src={cardLogoIconSvg}
                         alt=""
-                        width={36}
+                        width={43}
                         height={44}
                         className="block h-full w-full"
                       />
@@ -1015,7 +1057,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       {/* Layer 1: Start Hero Typography & CTA — glides smoothly upward with blur underneath the entering cards */}
       <div
         ref={heroGroupRef}
-        className={`relative z-10 flex flex-col items-center px-6 text-center will-change-transform ${
+        className={`relative z-10 flex flex-col items-center px-5 text-center sm:px-6 will-change-transform ${
           heroInteractive ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
@@ -1024,9 +1066,8 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           ref={(el) => {
             heroMountItemsRef.current[0] = el;
           }}
-          className="relative mb-8 select-none"
+          className="relative mb-6 w-[clamp(205px,56vw,280px)] select-none sm:mb-8 md:w-[clamp(240px,20.833vw,400px)]"
           style={{
-            width: 'clamp(240px, 20.833vw, 400px)',
             aspectRatio: '400 / 42',
           }}
           aria-label="Spirit Select"
@@ -1077,28 +1118,31 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           ref={(el) => {
             heroMountItemsRef.current[2] = el;
           }}
-          className="mt-6 max-w-[min(720px,90vw)]"
+          className="mt-4 max-w-[min(720px,90vw)] sm:mt-6"
         >
-          <p className="hero-subtitle m-0">
+          <p className="hero-subtitle m-0 text-pretty">
             Подписка для фанатов клуба. Ранний доступ к мерчу, скидка 10%,
             вопросы игрокам и голосования.
           </p>
         </div>
 
-        {/* Hero Pill CTA (exact Figma 17:1339: no border, proportional 18/20/42 padding, bottom-lit gradient) */}
+        {/* Hero Pill CTA & starting price caption (exact Figma 35:1074) */}
         <div
           ref={(el) => {
             heroMountItemsRef.current[3] = el;
           }}
-          className="mt-10"
+          className="mt-8 flex w-full max-w-[290px] flex-col items-center gap-4 sm:mt-10 sm:max-w-[314px] sm:gap-[20px]"
         >
           <button
             type="button"
             onClick={onCtaClick}
-            className="hero-cta-pill cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]"
+            className="hero-cta-pill w-full cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]"
           >
             Оформить подписку
           </button>
+          <p className="pricing-copy m-0 text-center text-[#d3ddf8] tabular-nums">
+            от 350 ₽ / месяц
+          </p>
         </div>
       </div>
 
@@ -1106,7 +1150,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       <div
         ref={scrollHintRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-7 left-1/2 z-20 -translate-x-1/2 select-none"
+        className="pointer-events-none absolute bottom-5 left-1/2 z-20 -translate-x-1/2 select-none sm:bottom-7"
       >
         <div
           ref={scrollHintInnerRef}

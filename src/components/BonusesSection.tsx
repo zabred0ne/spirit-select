@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { BONUSES } from '../data/bonuses';
-import bgStarSvg from '../assets/bg-star.svg';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -34,7 +33,7 @@ const ALL_FRAME_URLS: string[] = MORPH_CLIPS.flatMap((clip, clipIdx) => {
   const urls: string[] = [];
   for (let n = start; n <= clip.count; n++) {
     urls.push(
-      `/frames/${clip.folder}/frame_${String(n).padStart(3, '0')}.webp`
+      `${import.meta.env.BASE_URL}frames/${clip.folder}/frame_${String(n).padStart(3, '0')}.webp?v=2`
     );
   }
   return urls;
@@ -71,10 +70,10 @@ interface BonusesSectionProps {
 
 export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const starWrapRef = useRef<HTMLDivElement>(null);
   const videoWrapRef = useRef<HTMLDivElement>(null);
   const headlineEnterRef = useRef<HTMLDivElement>(null);
   const descEnterRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const navItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
@@ -260,7 +259,12 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         const st = ScrollTrigger.create({
           trigger: sectionRef.current,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * SEGMENTS * 1.25)}`,
+          end: () =>
+            `+=${Math.round(
+              window.innerHeight *
+                SEGMENTS *
+                (window.innerWidth < 768 ? 1.0 : 1.25)
+            )}`,
           pin: true,
           anticipatePin: 1,
           onUpdate: (self) => {
@@ -467,7 +471,12 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         const pinTrigger = ScrollTrigger.create({
           trigger: sectionRef.current,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * SEGMENTS * 1.45)}`,
+          end: () =>
+            `+=${Math.round(
+              window.innerHeight *
+                SEGMENTS *
+                (window.innerWidth < 768 ? 1.1 : 1.45)
+            )}`,
           pin: true,
           anticipatePin: 1,
           onUpdate: (self) => {
@@ -482,6 +491,14 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
 
         scrubState.progress = pinTrigger.progress;
         applyProgress(pinTrigger.progress, true);
+
+        const onTeleported = () => {
+          scrubProgressTo(pinTrigger.progress);
+          scrubProgressTo.tween.progress(1);
+          scrubState.progress = pinTrigger.progress;
+          applyProgress(pinTrigger.progress, true);
+        };
+        window.addEventListener('spirit:teleported', onTeleported);
 
         // Primary entrance choreography on dedicated outer wrappers (zero conflict with morphTl scrub!)
         const navItems = navItemRefs.current.filter(
@@ -498,9 +515,6 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         const setPreEnterState = () => {
           hasEntered = false;
           entranceTl?.kill();
-          if (starWrapRef.current) {
-            gsap.set(starWrapRef.current, { opacity: 0 });
-          }
           if (videoWrapRef.current) {
             gsap.set(videoWrapRef.current, {
               opacity: 0,
@@ -535,9 +549,6 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           entranceTl?.kill();
 
           if (immediate) {
-            if (starWrapRef.current) {
-              gsap.set(starWrapRef.current, { opacity: 1 });
-            }
             if (videoWrapRef.current) {
               gsap.set(videoWrapRef.current, {
                 opacity: 1,
@@ -571,14 +582,6 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           }
 
           entranceTl = gsap.timeline();
-
-          if (starWrapRef.current) {
-            entranceTl.to(
-              starWrapRef.current,
-              { opacity: 1, duration: 1.1, ease: 'power2.out' },
-              0
-            );
-          }
 
           if (videoWrapRef.current) {
             entranceTl.to(
@@ -670,6 +673,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
 
         return () => {
           cancelAnimationFrame(refreshRaf);
+          window.removeEventListener('spirit:teleported', onTeleported);
           ro.disconnect();
           entranceTl?.kill();
           enterTrigger.kill();
@@ -694,6 +698,21 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
 
   const activeBonusIndex = ACTIVE_STAGES[activeStage]?.bonusIndex ?? 0;
 
+  // Keep the active horizontal bottom tab centered on mobile without touching vertical page scroll
+  useEffect(() => {
+    if (window.innerWidth >= 768) return;
+    const nav = navRef.current;
+    const activeBtn = navItemRefs.current[activeBonusIndex];
+    if (!nav || !activeBtn) return;
+
+    const targetLeft =
+      activeBtn.offsetLeft - (nav.clientWidth - activeBtn.offsetWidth) / 2;
+    nav.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: 'smooth',
+    });
+  }, [activeBonusIndex]);
+
   return (
     <section
       ref={sectionRef}
@@ -703,48 +722,26 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
     >
       <div
         data-transition-stage="bonuses"
-        className="relative h-full w-full overflow-hidden bg-[#000517]"
+        className="relative h-full w-full overflow-hidden bg-[#050710]"
       >
-      {/* Layer 1: Large Geometric Spirit Star Watermark — pinned strictly to bottom edge, stationary on scroll */}
+      {/* Layer 1 (UNDER headline): Scroll-scrubbed chained glass morph canvas (217 seamless frames) */}
       <div
-        ref={starWrapRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 select-none"
+        className="pointer-events-none absolute inset-0 z-10 flex -translate-y-[10svh] items-center justify-center md:translate-y-0"
       >
-        <div
-          className="absolute bottom-0 left-[calc(91.67%+3px)] -translate-x-1/2"
-          style={{
-            height: 'clamp(1120px, 148svh, 1760px)',
-            aspectRatio: '1624 / 1537',
-          }}
-        >
-          <img
-            src={bgStarSvg}
-            alt=""
-            width={1624}
-            height={1537}
-            className="block h-full w-full"
+        <div ref={videoWrapRef} className="flex items-center justify-center">
+          <canvas
+            ref={canvasRef}
+            width={940}
+            height={940}
+            className="bonus-video-canvas block select-none"
           />
         </div>
       </div>
 
-      {/* Layer 2 (UNDER headline): Scroll-scrubbed chained glass morph canvas (217 seamless frames) */}
-      <div
-        ref={videoWrapRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
-      >
-        <canvas
-          ref={canvasRef}
-          width={940}
-          height={940}
-          className="bonus-video-canvas block select-none"
-        />
-      </div>
-
       {/* Layer 3 (ABOVE video, DEAD CENTER): Chromatic Prism RGB headline morph with Exclusion blend */}
       <div
-        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+        className="pointer-events-none absolute inset-0 z-20 flex -translate-y-[10svh] items-center justify-center md:translate-y-0"
         style={{ mixBlendMode: 'exclusion' }}
       >
         <div
@@ -761,7 +758,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
                   titleRefs.current[stageIdx] = el;
                 }}
                 aria-hidden={stageIdx !== activeStage}
-                className="bonus-title bonus-title-fallback m-0 w-fit text-center whitespace-nowrap"
+                className="bonus-title bonus-title-fallback m-0 w-fit max-w-[92vw] text-center whitespace-normal md:max-w-none md:whitespace-nowrap"
               >
                 {item.title}
               </h2>
@@ -770,15 +767,10 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         </div>
       </div>
 
-      {/* Layer 4a: Bottom-right description (#5D80E4) */}
+      {/* Layer 4a: Bottom-right description (#5D80E4) on desktop; centered portrait caption on mobile */}
       <div
         ref={descEnterRef}
-        className="pointer-events-none absolute z-30"
-        style={{
-          left: 'min(67.34%, calc(100vw - var(--bonus-desc-w) - 24px))',
-          top: '65.65svh',
-          width: 'var(--bonus-desc-w)',
-        }}
+        className="bonus-desc-wrap pointer-events-none absolute z-30"
       >
         {ACTIVE_STAGES.map(({ item }, stageIdx) => (
           <p
@@ -787,7 +779,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
               descRefs.current[stageIdx] = el;
             }}
             aria-hidden={stageIdx !== activeStage}
-            className="bonus-desc absolute top-0 left-0 m-0 w-full"
+            className="bonus-desc absolute top-0 left-0 m-0 w-full text-pretty"
           >
             {item.descriptionLines.map((line, lineIdx) => (
               <Fragment key={lineIdx}>
@@ -799,14 +791,11 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         ))}
       </div>
 
-      {/* Layer 4b: Bottom-left bonus index list */}
+      {/* Layer 4b: Bottom-left bonus index list on desktop; horizontal bottom tab bar on mobile */}
       <nav
+        ref={navRef}
         aria-label="Список бонусов"
-        className="absolute z-30 flex flex-col items-start gap-1"
-        style={{
-          left: 'var(--bonus-pad-x)',
-          bottom: 'var(--bonus-pad-y)',
-        }}
+        className="bonus-nav-wrap absolute z-30"
       >
         {BONUSES.map((bonus, idx) => {
           const isActive = idx === activeBonusIndex;
@@ -820,10 +809,10 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
               type="button"
               onClick={() => jumpToStage(idx)}
               aria-current={isActive ? 'step' : undefined}
-              className={`bonus-nav-item cursor-pointer border-0 bg-transparent p-0 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5d80e4]/70 ${
+              className={`bonus-nav-item shrink-0 cursor-pointer whitespace-nowrap rounded-full border-0 px-3.5 py-2 text-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5d80e4]/70 md:rounded-none md:bg-transparent md:p-0 md:text-left md:ring-0 ${
                 isActive
-                  ? 'text-[#5d80e4]'
-                  : 'text-[#d3ddf8] hover:text-white'
+                  ? 'bg-[#5d80e4]/20 text-[#9db6ff] ring-1 ring-[#5d80e4]/40 md:bg-transparent md:text-[#5d80e4] md:ring-0'
+                  : 'bg-transparent text-[#d3ddf8]/80 hover:text-white md:text-[#d3ddf8]'
               }`}
             >
               {bonus.navLabel}

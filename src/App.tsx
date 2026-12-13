@@ -8,12 +8,16 @@ import { SectionTransitions } from './components/SectionTransitions';
 import { FeaturesSection } from './components/FeaturesSection';
 import { BonusesSection } from './components/BonusesSection';
 import { PricingSection } from './components/PricingSection';
+import { FaqSection } from './components/FaqSection';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function App() {
   const [activeNav, setActiveNav] = useState<NavSectionId>('features');
   const lenisRef = useRef<Lenis | null>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const teleportTlRef = useRef<gsap.core.Timeline | null>(null);
 
   const handleScrollToY = useCallback(
     (
@@ -32,6 +36,52 @@ export default function App() {
     []
   );
 
+  // Instant navigation jump behind a quick 150ms #050710 fade veil (under the Navbar)
+  // so skipped intermediate section animations never flash across the screen.
+  const teleportToY = useCallback((targetY: number) => {
+    const clampedY = Math.max(0, Math.round(targetY));
+    if (Math.abs(window.scrollY - clampedY) < 4) return;
+
+    const doInstantJump = () => {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(clampedY, { immediate: true, force: true });
+      } else {
+        window.scrollTo({ top: clampedY, behavior: 'auto' });
+      }
+      ScrollTrigger.update();
+      window.dispatchEvent(new CustomEvent('spirit:teleported'));
+    };
+
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    const veil = veilRef.current;
+
+    if (prefersReduced || !veil) {
+      doInstantJump();
+      return;
+    }
+
+    teleportTlRef.current?.kill();
+    const tl = gsap.timeline();
+    teleportTlRef.current = tl;
+
+    tl.to(veil, {
+      opacity: 1,
+      duration: 0.15,
+      ease: 'power2.in',
+      onComplete: () => {
+        doInstantJump();
+      },
+    })
+      .to({}, { duration: 0.04 })
+      .to(veil, {
+        opacity: 0,
+        duration: 0.28,
+        ease: 'power2.out',
+      });
+  }, []);
+
   const handleNavigate = useCallback(
     (sectionId: NavSectionId) => {
       const target = document.getElementById(sectionId);
@@ -44,13 +94,13 @@ export default function App() {
           sectionId === 'features'
             ? match.start + (match.end - match.start) * 0.96
             : match.start;
-        handleScrollToY(dest, { duration: 1.15 });
+        teleportToY(dest);
         return;
       }
       const y = target.getBoundingClientRect().top + window.scrollY;
-      handleScrollToY(y);
+      teleportToY(y);
     },
-    [handleScrollToY]
+    [teleportToY]
   );
 
   // Silk-smooth weighted Lenis inertia scrolling synced to GSAP's RAF ticker
@@ -88,13 +138,17 @@ export default function App() {
   useEffect(() => {
     const bonusesEl = document.getElementById('bonuses');
     const pricingEl = document.getElementById('pricing');
+    const faqEl = document.getElementById('faq');
     const triggers: ScrollTrigger[] = [];
 
     let bonusesTrigger: ScrollTrigger | null = null;
     let pricingTrigger: ScrollTrigger | null = null;
+    let faqTrigger: ScrollTrigger | null = null;
 
     const syncFromTriggers = () => {
-      if (pricingTrigger && pricingTrigger.progress > 0) {
+      if (faqTrigger && faqTrigger.progress > 0) {
+        setActiveNav('faq');
+      } else if (pricingTrigger && pricingTrigger.progress > 0) {
         setActiveNav('pricing');
       } else if (bonusesTrigger && bonusesTrigger.progress > 0) {
         setActiveNav('bonuses');
@@ -127,18 +181,37 @@ export default function App() {
       triggers.push(pricingTrigger);
     }
 
+    if (faqEl) {
+      faqTrigger = ScrollTrigger.create({
+        trigger: faqEl,
+        start: 'top 35%',
+        refreshPriority: -10,
+        onEnter: () => setActiveNav('faq'),
+        onLeaveBack: () => setActiveNav('pricing'),
+        onRefresh: syncFromTriggers,
+      });
+      triggers.push(faqTrigger);
+    }
+
     return () => {
       triggers.forEach((t) => t.kill());
     };
   }, []);
 
   return (
-    <main className="min-h-screen w-full bg-[#000517] text-white">
+    <main className="min-h-screen w-full bg-[#050710] text-white">
       {/* Persistent Top Navigation from Figma */}
       <Navbar
         activeSection={activeNav}
         onNavigate={handleNavigate}
-        onScrollTop={() => handleScrollToY(0)}
+        onScrollTop={() => teleportToY(0)}
+      />
+
+      {/* Quick cross-fade veil sitting just under the Navbar during instant anchor jumps */}
+      <div
+        ref={veilRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[35] bg-[#050710] opacity-0"
       />
 
       {/* Bespoke Spirit Select floating glass scroll rail */}
@@ -152,10 +225,13 @@ export default function App() {
       {/* Block 02: Bonuses — pinned 4-stage liquid glass morph + Chromatic Prism RGB */}
       <BonusesSection onScrollToY={handleScrollToY} />
 
-      {/* Block 03: Pricing — billing switch, guarantees, and CTA */}
+      {/* Block 03: Pricing + Founder First Wave */}
       <PricingSection />
 
-      {/* Live section-seam transition controller + preview switcher */}
+      {/* Block 04: FAQ & Footer Links (seamless mirrored gradient flow from Pricing) */}
+      <FaqSection />
+
+      {/* Curtain section transitions (Features -> Bonuses -> Pricing) */}
       <SectionTransitions />
     </main>
   );

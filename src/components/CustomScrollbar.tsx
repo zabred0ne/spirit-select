@@ -191,10 +191,10 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
           }}
         />
 
-        {/* Slim iridescent Spirit ice-cobalt thumb */}
+        {/* Slim iridescent Spirit ice-cobalt thumb (clean flat finish, no glow) */}
         <div
           ref={thumbRef}
-          className={`pointer-events-none absolute right-[5.5px] top-0 rounded-full will-change-transform transition-[width,box-shadow,filter] duration-200 ${
+          className={`pointer-events-none absolute right-[5.5px] top-0 rounded-full will-change-transform transition-[width,filter] duration-200 ${
             expanded
               ? 'w-[3px] brightness-110'
               : 'w-[2px]'
@@ -203,9 +203,6 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
             height: `${MIN_THUMB_H}px`,
             backgroundImage:
               'linear-gradient(180deg, #FFFFFF 0%, #BEE4F4 22%, #648AFF 68%, #467BFF 100%)',
-            boxShadow: expanded
-              ? '0 0 10px rgba(100, 138, 255, 0.65), 0 0 4px rgba(218, 255, 255, 0.55)'
-              : '0 0 7px rgba(100, 138, 255, 0.42), 0 0 2px rgba(190, 228, 244, 0.3)',
           }}
         />
       </div>

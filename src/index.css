@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+/* Self-hosted Geist Mono variable woff2 (zero Google Fonts / adblock / VPN issues) */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/geist-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/geist-mono-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@theme {
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 /* Smoothly animatable gradient color stops for title Active -> Passed state */
 @property --title-grad-from {
   syntax: '<color>';
@@ -27,13 +52,33 @@
   --feature-gap: 24px;
 
   /* Bonuses section fluid tokens: exact Figma 1920x1080 (156px title, 512px icon, 24px/32px copy, 64px gutters) */
-  --bonus-pad-x: clamp(24px, 3.3333vw, 64px);
-  --bonus-pad-y: clamp(28px, 5.926svh, 64px);
-  --bonus-title-size: clamp(50px, min(8.125vw, 14.444svh), 156px);
+  --bonus-pad-x: clamp(20px, 3.3333vw, 64px);
+  --bonus-pad-y: clamp(24px, 5.926svh, 64px);
+  --bonus-title-size: clamp(32px, min(8.125vw, 14.444svh), 156px);
   --bonus-icon-size: clamp(260px, min(26.667vw, 47.407svh), 512px);
-  --bonus-copy-size: clamp(16px, min(1.25vw, 2.222svh), 24px);
+  --bonus-copy-size: clamp(15px, min(1.25vw, 2.222svh), 24px);
   --bonus-copy-lh: calc(var(--bonus-copy-size) * 1.3333);
   --bonus-desc-w: clamp(260px, 24.219vw, 465px);
+}
+
+/* Mobile legibility boost inside the scaled 600x800 Membership Card (stays balanced at ~0.58-0.62 cardScale) */
+@media (max-width: 639px) {
+  :root {
+    --title-size: 36px;
+    --title-lh: 36px;
+    --caption-size: 23px;
+    --caption-lh: 28px;
+    --feature-gap: 20px;
+  }
+}
+
+/* Bold editorial Bonuses headlines on mobile/portrait (< 768px) so Exclusion text extends cleanly past the glass icon */
+@media (max-width: 767px) {
+  :root {
+    --bonus-title-size: clamp(48px, 14.2vw, 76px);
+    --bonus-copy-size: 15px;
+    --bonus-copy-lh: 21px;
+  }
 }
 
 html {
@@ -43,6 +88,11 @@ html {
   font-feature-settings: 'salt' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
 }
 
 /* Hide native OS scrollbar on pointer-fine desktop so the bespoke Spirit Select scroll rail shines cleanly */
@@ -105,8 +155,8 @@ html.lenis body {
 .hero-headline {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(46px, min(6.5625vw, 11.667svh), 126px);
-  line-height: 1;
+  font-size: clamp(46px, min(12.6vw, 12.2svh), 126px);
+  line-height: 0.98;
   letter-spacing: -0.04em;
   font-feature-settings: 'salt' 1;
   padding-bottom: 0.16em;
@@ -117,14 +167,27 @@ html.lenis body {
   color: transparent;
 }
 
+@media (min-width: 768px) {
+  .hero-headline {
+    font-size: clamp(56px, min(6.5625vw, 11.667svh), 126px);
+    line-height: 1;
+  }
+}
+
 .hero-subtitle {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(16px, min(1.25vw, 2.222svh), 24px);
+  font-size: clamp(15px, min(3.9vw, 2.222svh), 24px);
   line-height: 1.5;
   letter-spacing: 0.02em;
   color: #d3ddf8;
   font-feature-settings: 'salt' 1;
+}
+
+@media (min-width: 768px) {
+  .hero-subtitle {
+    font-size: clamp(16px, min(1.25vw, 2.222svh), 24px);
+  }
 }
 
 .hero-cta-pill {
@@ -133,7 +196,7 @@ html.lenis body {
   justify-content: center;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(18px, min(1.25vw, 2.222svh), 24px);
+  font-size: clamp(17px, min(4.3vw, 2.222svh), 24px);
   line-height: 1.5;
   letter-spacing: 0;
   color: #ffffff;
@@ -188,6 +251,7 @@ html.lenis body {
   font-size: 20px;
   line-height: 24px;
   letter-spacing: 1.6px;
+  font-feature-settings: normal;
   color: #d3ddf8;
 }
 
@@ -351,8 +415,8 @@ html.lenis body {
 
 /* Bonuses glass morph canvas: rectangular edge-only feather (leaves inner 84%x84% 100% solid so icons never fade) */
 .bonus-video-canvas {
-  width: clamp(360px, min(38vw, 66svh), 680px);
-  height: clamp(360px, min(38vw, 66svh), 680px);
+  width: clamp(250px, min(74vw, 41svh), 380px);
+  height: clamp(250px, min(74vw, 41svh), 380px);
   -webkit-mask-image:
     linear-gradient(
       90deg,
@@ -395,6 +459,70 @@ html.lenis body {
   mask-composite: intersect;
 }
 
+@media (min-width: 768px) {
+  .bonus-video-canvas {
+    width: clamp(360px, min(38vw, 66svh), 680px);
+    height: clamp(360px, min(38vw, 66svh), 680px);
+  }
+}
+
+/* Bonuses responsive stage positioning (portrait vertical composition + bottom horizontal tabs on <768px, exact Figma on >=768px) */
+.bonus-desc-wrap {
+  left: 20px;
+  right: 20px;
+  top: 66svh;
+  text-align: center;
+}
+
+.bonus-nav-wrap {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(141, 170, 255, 0.14);
+  background: rgba(5, 7, 16, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.bonus-nav-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .bonus-desc-wrap {
+    left: min(67.34%, calc(100vw - var(--bonus-desc-w) - 24px));
+    right: auto;
+    top: 65.65svh;
+    width: var(--bonus-desc-w);
+    text-align: left;
+  }
+
+  .bonus-nav-wrap {
+    left: var(--bonus-pad-x);
+    right: auto;
+    bottom: var(--bonus-pad-y);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    overflow: visible;
+    padding: 0;
+    border-top: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* Bonuses giant 156px headline stage */
 .bonus-title-stage {
   box-sizing: content-box;
@@ -405,11 +533,17 @@ html.lenis body {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--bonus-title-size);
-  line-height: 1;
+  line-height: 0.96;
   letter-spacing: -0.04em;
   font-feature-settings: 'salt' 1;
   font-kerning: none;
   text-rendering: optimizeSpeed;
+}
+
+@media (min-width: 768px) {
+  .bonus-title {
+    line-height: 1;
+  }
 }
 
 .bonus-title-char {
@@ -463,7 +597,7 @@ html.lenis body {
 .pricing-title {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(34px, 4.2vw, 48px);
+  font-size: clamp(38px, 9.2vw, 48px);
   line-height: 1;
   letter-spacing: -0.04em;
   font-feature-settings: 'salt' 1;
@@ -473,6 +607,12 @@ html.lenis body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@media (min-width: 768px) {
+  .pricing-title {
+    font-size: clamp(36px, 4.2vw, 48px);
+  }
 }
 
 .pricing-copy {
@@ -606,4 +746,145 @@ html.lenis body {
   .pricing-total-caption {
     transition: none !important;
   }
+}
+
+/* Founder First Wave panel inside Pricing (exact Figma 35:727) */
+.founder-panel {
+  background-color: rgba(4, 6, 14, 0.2);
+}
+
+.founder-card-surface {
+  background-image: linear-gradient(
+    151.81447665173897deg,
+    rgb(10, 13, 29) 0%,
+    rgb(25, 32, 60) 50%,
+    rgb(10, 13, 29) 100%
+  );
+  transform-style: preserve-3d;
+}
+
+.founder-card-grain {
+  background-image: url('./assets/noise-tile.png');
+  background-size: 128px 128px;
+  background-repeat: repeat;
+  opacity: 0.75;
+}
+
+.founder-card-mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: clamp(11px, 2.9vw, 14px);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  font-feature-settings: normal;
+  color: #d3ddf8;
+  text-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.8);
+}
+
+.founder-card-shadow {
+  box-shadow:
+    0px 13px 28px 0px rgba(8, 10, 22, 0.17),
+    0px 51px 51px 0px rgba(8, 10, 22, 0.15),
+    0px 115px 69px 0px rgba(8, 10, 22, 0.09),
+    0px 204px 81px 0px rgba(8, 10, 22, 0.03);
+}
+
+.founder-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(26px, 6.4vw, 28px);
+  line-height: 1.05;
+  letter-spacing: -0.84px;
+  font-feature-settings: 'salt' 1;
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (min-width: 768px) {
+  .founder-title {
+    font-size: clamp(24px, 2.2vw, 28px);
+    line-height: 28px;
+  }
+}
+
+.founder-copy {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 26px;
+  letter-spacing: 0.18px;
+  font-feature-settings: 'salt' 1;
+}
+
+/* FAQ section: solid dark void (#050710) + diagonal Spirit shard vector (35:1079) + subtle dither */
+.faq-canvas {
+  background-color: #050710;
+}
+
+.faq-canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: url('./assets/noise-tile.png');
+  background-size: 128px 128px;
+  background-repeat: repeat;
+}
+
+.faq-question {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(23px, 6vw, 32px);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  font-feature-settings: 'salt' 1;
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (min-width: 768px) {
+  .faq-question {
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.1;
+  }
+}
+
+.faq-answer {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(15px, 3.8vw, 20px);
+  line-height: 1.4;
+  letter-spacing: 0.2px;
+  font-feature-settings: 'salt' 1;
+}
+
+@media (min-width: 768px) {
+  .faq-answer {
+    font-size: clamp(17px, 1.5vw, 20px);
+    line-height: 24px;
+  }
+}
+
+/* Mobile drawer gradient link */
+.mobile-nav-link {
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.faq-divider {
+  height: 1px;
+  width: 100%;
+  background-color: #1e2131;
 }
