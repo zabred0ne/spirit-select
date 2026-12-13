@@ -211,16 +211,16 @@ export function Navbar({
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
-              className="relative flex h-9 w-9 cursor-pointer flex-col items-center justify-center gap-[5px] rounded-full border border-[#8daaff]/20 bg-[#0a0d1d]/70 p-0 backdrop-blur-md transition-colors hover:border-[#8daaff]/45 md:hidden"
+              className="relative flex h-9 w-9 cursor-pointer flex-col items-center justify-center gap-[6px] rounded-full border border-[#8daaff]/20 bg-[#0a0d1d]/70 p-0 backdrop-blur-md transition-colors hover:border-[#8daaff]/45 md:hidden"
             >
               <span
-                className={`block h-[1.5px] w-4 rounded-full bg-[#d3ddf8] transition-transform duration-250 ${
-                  menuOpen ? 'translate-y-[3.25px] rotate-45' : ''
+                className={`block h-[2px] w-4 rounded-full bg-[#d3ddf8] transition-transform duration-250 ${
+                  menuOpen ? 'translate-y-[4px] rotate-45' : ''
                 }`}
               />
               <span
-                className={`block h-[1.5px] w-4 rounded-full bg-[#d3ddf8] transition-transform duration-250 ${
-                  menuOpen ? '-translate-y-[3.25px] -rotate-45' : ''
+                className={`block h-[2px] w-4 rounded-full bg-[#d3ddf8] transition-transform duration-250 ${
+                  menuOpen ? '-translate-y-[4px] -rotate-45' : ''
                 }`}
               />
             </button>
@@ -266,12 +266,12 @@ export function Navbar({
           })}
         </nav>
 
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex w-full flex-col items-center gap-4">
           <button
             type="button"
             tabIndex={menuOpen ? 0 : -1}
             onClick={() => handleMobileSelect('pricing')}
-            className="hero-cta-pill w-full max-w-[314px] cursor-pointer whitespace-nowrap"
+            className="hero-cta-pill w-full cursor-pointer whitespace-nowrap"
           >
             Оформить подписку
           </button>

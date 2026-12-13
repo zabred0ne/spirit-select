@@ -78,6 +78,8 @@
     --bonus-title-size: clamp(48px, 14.2vw, 76px);
     --bonus-copy-size: 15px;
     --bonus-copy-lh: 21px;
+    --bonus-desc-size: 18px;
+    --bonus-desc-lh: 24px;
   }
 }
 
@@ -215,12 +217,12 @@ html.lenis body {
   justify-content: center;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(17px, min(4.3vw, 2.222svh), 24px);
-  line-height: 1.5;
+  font-size: clamp(19px, 4.8vw, 22px);
+  line-height: 1.45;
   letter-spacing: 0;
   color: #ffffff;
   font-feature-settings: 'salt' 1;
-  padding: 0.75em 1.75em 0.8333em;
+  padding: 0.82em 1.5em 0.88em;
   border: 0;
   border-radius: 100px;
   background-image: linear-gradient(
@@ -234,6 +236,14 @@ html.lenis body {
   transition:
     transform 220ms var(--ease-out-quart),
     filter 240ms var(--ease-out-quart);
+}
+
+@media (min-width: 640px) {
+  .hero-cta-pill {
+    font-size: clamp(18px, min(1.25vw, 2.222svh), 24px);
+    line-height: 1.5;
+    padding: 0.75em 1.75em 0.8333em;
+  }
 }
 
 .hero-cta-pill:hover {
@@ -609,8 +619,8 @@ html.lenis body {
 .bonus-desc {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--bonus-copy-size);
-  line-height: var(--bonus-copy-lh);
+  font-size: var(--bonus-desc-size, var(--bonus-copy-size));
+  line-height: var(--bonus-desc-lh, var(--bonus-copy-lh));
   letter-spacing: 0.02em;
   color: #5d80e4;
   font-feature-settings: 'salt' 1;

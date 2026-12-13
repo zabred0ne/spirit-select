@@ -1061,7 +1061,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
       {/* Layer 1: Start Hero Typography & CTA — glides smoothly upward with blur underneath the entering cards */}
       <div
         ref={heroGroupRef}
-        className={`relative z-10 flex flex-col items-center px-5 pb-[8svh] text-center sm:px-6 md:pb-0 will-change-transform ${
+        className={`relative z-10 flex w-full flex-col items-center px-5 pb-[8svh] text-center sm:px-6 md:pb-0 will-change-transform ${
           heroInteractive ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
@@ -1135,7 +1135,7 @@ export function FeaturesSection({ onCtaClick }: FeaturesSectionProps) {
           ref={(el) => {
             heroMountItemsRef.current[3] = el;
           }}
-          className="mt-8 flex w-full max-w-[290px] flex-col items-center gap-4 sm:mt-10 sm:max-w-[314px] sm:gap-[20px]"
+          className="mt-8 flex w-full flex-col items-center gap-4 sm:mt-10 sm:max-w-[314px] sm:gap-[20px]"
         >
           <button
             type="button"

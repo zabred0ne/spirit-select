@@ -531,7 +531,7 @@ export function PricingSection() {
             {/* Footer CTA & Total Caption (node 33:717) */}
             <div
               ref={footerRef}
-              className="flex w-full max-w-[290px] sm:max-w-[314px] flex-col items-center gap-4 sm:gap-[20px]"
+              className="flex w-full flex-col items-center gap-4 sm:max-w-[314px] sm:gap-[20px]"
             >
               <button
                 type="button"
