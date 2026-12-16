@@ -83,6 +83,24 @@ export function Navbar({
     onNavigate(sectionId);
   };
 
+  const handleMagneticMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'touch') return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const dx = (nx - 0.5) * 2;
+    const dy = (ny - 0.5) * 2;
+    el.style.setProperty('--pull-x', `${(dx * 3.5).toFixed(2)}px`);
+    el.style.setProperty('--pull-y', `${(dy * 2.5).toFixed(2)}px`);
+  };
+
+  const handleMagneticLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    el.style.setProperty('--pull-x', '0px');
+    el.style.setProperty('--pull-y', '0px');
+  };
+
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[62px] px-4 pt-[max(14px,env(safe-area-inset-top))] md:z-40 md:h-[58px] md:px-5 md:pt-4">
@@ -90,12 +108,14 @@ export function Navbar({
           {/* Left: Spirit Select logo (36px mobile, exact 42x42 desktop) */}
           <button
             type="button"
+            onPointerMove={handleMagneticMove}
+            onPointerLeave={handleMagneticLeave}
             onClick={() => {
               setMenuOpen(false);
               onScrollTop();
             }}
             aria-label="Spirit Select — наверх"
-            className="pointer-events-auto relative shrink-0 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-200 hover:scale-[1.04] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#050710]"
+            className="nav-magnetic pointer-events-auto relative shrink-0 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#050710]"
           >
             <img
               src={selectLogoSvg}
@@ -117,9 +137,11 @@ export function Navbar({
                 <button
                   key={item.id}
                   type="button"
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
                   onClick={() => onNavigate(item.id)}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`cursor-pointer border-0 bg-transparent p-0 text-[13.5px] leading-[20px] font-semibold tracking-[-0.4px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 lg:text-[15px] lg:tracking-[-0.45px] ${
+                  className={`nav-magnetic -mx-1.5 -my-1.5 cursor-pointer border-0 bg-transparent px-1.5 py-1.5 text-[13.5px] leading-[20px] font-semibold tracking-[-0.4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 lg:text-[15px] lg:tracking-[-0.45px] ${
                     isActive
                       ? 'text-white'
                       : 'text-[#d3ddf8] hover:text-white'
@@ -135,11 +157,13 @@ export function Navbar({
           <div className="pointer-events-auto flex items-center gap-3">
             <button
               type="button"
+              onPointerMove={handleMagneticMove}
+              onPointerLeave={handleMagneticLeave}
               onClick={() => {
                 setMenuOpen(false);
                 onNavigate('pricing');
               }}
-              className="nav-cta-gradient shrink-0 cursor-pointer border-0 bg-transparent p-0 text-right text-[14px] leading-[20px] font-semibold tracking-[-0.4px] whitespace-nowrap transition-opacity duration-200 hover:opacity-85 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 md:text-[15px] md:tracking-[-0.45px]"
+              className="nav-magnetic nav-cta-gradient -mx-1.5 -my-1.5 shrink-0 cursor-pointer border-0 bg-transparent px-1.5 py-1.5 text-right text-[14px] leading-[20px] font-semibold tracking-[-0.4px] whitespace-nowrap hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 md:text-[15px] md:tracking-[-0.45px]"
             >
               оформить подписку
             </button>

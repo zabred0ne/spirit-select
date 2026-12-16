@@ -555,7 +555,7 @@ export function PricingSection() {
               ref={founderCardTiltRef}
               onPointerMove={handleFounderPointerMove}
               onPointerLeave={handleFounderPointerLeave}
-              aria-label="Spirit Select Founder Card #7355"
+              aria-label="Spirit Select Founder Card #000"
               className="founder-card-surface founder-card-shadow relative z-[1] aspect-[3/2] w-full overflow-hidden rounded-[14px] will-change-transform select-none"
             >
               {/* Crisp Vector Spirit Star Shard (exact Figma 41:1324 proportional placement on 600x400) */}
@@ -618,7 +618,7 @@ export function PricingSection() {
                 className="founder-card-mono pointer-events-none absolute right-[7.17%] bottom-[10.75%] left-[6.83%] z-10 flex items-center justify-between whitespace-nowrap"
               >
                 <span>FOUNDER</span>
-                <span className="tabular-nums">7355</span>
+                <span className="tabular-nums">000</span>
               </div>
 
               {/* Crisp unclipped 1px inner border ring painted cleanly above every corner */}

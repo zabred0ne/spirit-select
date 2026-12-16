@@ -22,15 +22,30 @@ export default function App() {
   const handleScrollToY = useCallback(
     (
       y: number,
-      options?: { duration?: number; easing?: (t: number) => number }
+      options?: {
+        duration?: number;
+        easing?: (t: number) => number;
+        lock?: boolean;
+        force?: boolean;
+        onComplete?: () => void;
+      }
     ) => {
       if (lenisRef.current) {
         lenisRef.current.scrollTo(y, {
           duration: options?.duration ?? 0.95,
           ...(options?.easing ? { easing: options.easing } : {}),
+          ...(options?.lock ? { lock: true } : {}),
+          ...(options?.force ? { force: true } : {}),
+          ...(options?.onComplete ? { onComplete: options.onComplete } : {}),
         });
       } else {
         window.scrollTo({ top: y, behavior: 'smooth' });
+        if (options?.onComplete) {
+          window.setTimeout(
+            options.onComplete,
+            Math.round((options.duration ?? 0.6) * 1000)
+          );
+        }
       }
     },
     []
@@ -226,9 +241,10 @@ export default function App() {
       {/* Bespoke Spirit Select floating glass scroll rail */}
       <CustomScrollbar lenisRef={lenisRef} />
 
-      {/* Block 01: Start Hero -> Multi-Depth Card Rain -> Expanded Membership Card */}
+      {/* Block 01: Start Hero -> Features New (editorial 800px interactive list) */}
       <FeaturesSection
         onCtaClick={() => handleNavigate('pricing')}
+        onScrollToY={handleScrollToY}
       />
 
       {/* Block 02: Bonuses — pinned 4-stage liquid glass morph + Chromatic Prism RGB */}

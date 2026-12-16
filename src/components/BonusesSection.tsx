@@ -32,18 +32,20 @@ function syncGradientSlices(titleEl: HTMLElement, chars: Element[]) {
   const titleRect = titleEl.getBoundingClientRect();
   if (titleRect.width <= 0) return;
 
+  const rects = chars.map((ch) => (ch as HTMLElement).getBoundingClientRect());
+  let minLeft = titleRect.left;
   let maxRight = titleRect.right;
-  const offsets = chars.map((ch) => {
-    const r = (ch as HTMLElement).getBoundingClientRect();
+  for (const r of rects) {
+    if (r.left < minLeft) minLeft = r.left;
     if (r.right > maxRight) maxRight = r.right;
-    return Math.min(0, -(r.left - titleRect.left));
-  });
+  }
 
-  const lineWidthPx = `${Math.ceil(maxRight - titleRect.left + 6)}px`;
+  const lineWidthPx = `${Math.ceil(maxRight - minLeft + 4)}px`;
   chars.forEach((ch, idx) => {
     const el = ch as HTMLElement;
+    const offsetX = -(rects[idx].left - minLeft);
     el.style.setProperty('--line-w', lineWidthPx);
-    el.style.setProperty('--char-x', `${offsets[idx].toFixed(2)}px`);
+    el.style.setProperty('--char-x', `${offsetX.toFixed(2)}px`);
   });
 }
 
@@ -728,11 +730,8 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         </div>
       </div>
 
-      {/* Layer 3 (ABOVE video, DEAD CENTER): Chromatic Prism RGB headline morph with Exclusion blend */}
-      <div
-        className="pointer-events-none absolute inset-0 z-20 flex -translate-y-[12svh] items-center justify-center md:translate-y-0"
-        style={{ mixBlendMode: 'exclusion' }}
-      >
+      {/* Layer 3 (ABOVE video, DEAD CENTER): Chromatic Prism RGB headline morph */}
+      <div className="pointer-events-none absolute inset-0 z-20 flex -translate-y-[12svh] items-center justify-center md:translate-y-0">
         <div
           ref={headlineEnterRef}
           className="relative flex h-full w-full items-center justify-center"

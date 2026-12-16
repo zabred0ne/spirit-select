@@ -21,6 +21,15 @@
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
+@font-face {
+  font-family: 'TSpirit Work 26';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100% 400%;
+  font-display: swap;
+  src: url('./assets/fonts/tspirit-work-26.ttf') format('truetype');
+}
+
 @theme {
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -40,6 +49,7 @@
 
 :root {
   --font-display: 'InterDisplay', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-brand: 'TSpirit Work 26', 'InterDisplay', 'Inter', sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1);
@@ -74,7 +84,7 @@
 /* Bold editorial Bonuses headlines on mobile/portrait (< 768px) so Exclusion text extends cleanly past the glass icon */
 @media (max-width: 767px) {
   :root {
-    --bonus-title-size: clamp(48px, 14.2vw, 76px);
+    --bonus-title-size: clamp(42px, 14.2vw, 76px);
     --bonus-copy-size: 15px;
     --bonus-copy-lh: 21px;
     --bonus-desc-size: 18px;
@@ -135,14 +145,22 @@ html.lenis body {
   }
 }
 
-/* Keep the Hero scroll cue cleanly above Safari's dynamic floating bar while the section background fills 100lvh */
+/* Bottom-anchored Hero CTA + price block (exact Figma 24:36: 64px from bottom on 1080p) & scroll chevron beneath */
+.hero-footer-pos {
+  bottom: max(48px, calc(100lvh - 100dvh + 42px));
+}
+
 .scroll-hint-pos {
-  bottom: max(20px, calc(100lvh - 100dvh + 16px));
+  bottom: max(14px, calc(100lvh - 100dvh + 12px));
 }
 
 @media (min-width: 768px) {
+  .hero-footer-pos {
+    bottom: clamp(46px, 5.926svh, 64px);
+  }
+
   .scroll-hint-pos {
-    bottom: 28px;
+    bottom: clamp(14px, 2.037svh, 22px);
   }
 }
 
@@ -204,26 +222,49 @@ html.lenis body {
   background-repeat: repeat;
 }
 
-/* Start Hero typography & CTA pill (exact Figma 17:1304 specs) */
+/* Start Hero typography & CTA pill (TSpirit Work 26 wdth 280, 156/146, -7.8px tracking) */
 .hero-headline {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(46px, min(12.6vw, 12.2svh), 126px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  font-feature-settings: 'salt' 1;
-  padding-bottom: 0.16em;
-  margin-bottom: -0.16em;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-stretch: 280%;
+  font-variation-settings: 'wdth' 280, 'SLNT' 0, 'ROND' 0;
+  font-feature-settings: normal;
+  font-kerning: none;
+  font-size: clamp(38px, min(12.6vw, 11.4svh), 88px);
+  line-height: 0.9359;
+  letter-spacing: -0.05em;
+  padding: 0.18em 0.1em;
+  margin: -0.18em -0.1em;
   background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
+.hero-headline[data-split='true'] {
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+}
+
+.hero-headline-char {
+  display: inline-block;
+  padding: 0.2em 0.14em;
+  margin: -0.2em -0.14em;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  background-size: var(--line-w, 100%) 100%;
+  background-position: var(--char-x, 0px) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  will-change: transform, opacity, filter;
+}
+
 @media (min-width: 768px) {
   .hero-headline {
-    font-size: clamp(56px, min(6.5625vw, 11.667svh), 126px);
-    line-height: 1;
+    font-size: clamp(62px, min(8.125vw, 14.444svh), 156px);
   }
 }
 
@@ -313,7 +354,7 @@ html.lenis body {
 
 .cta-rim-layer {
   z-index: 2;
-  padding: 1.5px;
+  padding: 1px;
   background: radial-gradient(
     150px circle at var(--mx) var(--my),
     #b7cbff 0%,
@@ -530,10 +571,100 @@ html.lenis body {
     filter 280ms var(--ease-out-quart) 50ms;
 }
 
+/* Features New editorial 980px list (exact Figma 94:564: 48px/48px titles, 24px/36px captions, 36px vertical gaps, 6px title-caption gap) */
+.features-new-list {
+  --fn-gap: clamp(18px, 3.333svh, 36px);
+}
+
+.features-new-title {
+  --title-grad-from: #ffffff;
+  --title-grad-to: #d3ddf8;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(24px, 6.8vw, 34px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-feature-settings: 'salt' 1;
+  padding: 0.14em 0.04em 0.26em 0;
+  margin: -0.14em -0.04em -0.26em 0;
+  background-image: linear-gradient(
+    90deg,
+    var(--title-grad-from) 0%,
+    var(--title-grad-to) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition:
+    --title-grad-from 360ms var(--ease-out-quart),
+    --title-grad-to 360ms var(--ease-out-quart);
+}
+
+.features-new-title[data-state='inactive'] {
+  --title-grad-from: rgba(141, 170, 255, 0.8);
+  --title-grad-to: rgba(141, 170, 255, 0.4);
+}
+
+.feature-title-btn:hover .features-new-title[data-state='inactive'] {
+  --title-grad-from: rgba(211, 221, 248, 0.95);
+  --title-grad-to: rgba(141, 170, 255, 0.68);
+}
+
+.features-new-caption {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(15px, 4.1vw, 18px);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: #d3ddf8;
+  font-feature-settings: 'salt' 1;
+  padding-top: 6px;
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(3px);
+  transition:
+    opacity 160ms ease,
+    transform 190ms ease,
+    filter 160ms ease;
+}
+
+.feature-accordion[data-open='true'] .features-new-caption {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0px);
+  transition:
+    opacity 320ms var(--ease-out-quart) 55ms,
+    transform 340ms var(--ease-out-quart) 45ms,
+    filter 280ms var(--ease-out-quart) 50ms;
+}
+
+@media (min-width: 768px) {
+  .features-new-title {
+    font-size: clamp(32px, min(3.4vw, 4.444svh), 48px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .features-new-caption {
+    font-size: clamp(17px, min(1.5vw, 2.222svh), 24px);
+    line-height: 1.5;
+    padding-top: 6px;
+  }
+}
+
+/* 3D orbital perspective stage for Hero -> Features New pivot */
+.features-3d-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .feature-accordion,
   .feature-caption,
-  .feature-title-text {
+  .feature-title-text,
+  .features-new-caption,
+  .features-new-title {
     transition: none !important;
     filter: none !important;
     transform: none !important;
@@ -569,6 +700,29 @@ html.lenis body {
   background-clip: text;
   color: transparent;
   animation: nav-cta-flow 5.5s linear infinite;
+}
+
+/* Magnetic pointer pull on desktop navbar links (matches CtaButton feel) */
+.nav-magnetic {
+  --pull-x: 0px;
+  --pull-y: 0px;
+  transform: translate3d(var(--pull-x), var(--pull-y), 0);
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease,
+    opacity 200ms ease;
+}
+
+.nav-magnetic:active {
+  transform: translate3d(var(--pull-x), var(--pull-y), 0) scale(0.97);
+  transition-duration: 110ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-magnetic {
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* Bonuses transparent alpha-channel WebP glass morph canvas (no edge mask needed) */
@@ -666,26 +820,22 @@ html.lenis body {
 }
 
 .bonus-title {
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-stretch: 280%;
+  font-variation-settings: 'wdth' 280, 'SLNT' 0, 'ROND' 0;
+  font-feature-settings: normal;
   font-size: var(--bonus-title-size);
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-  font-feature-settings: 'salt' 1;
+  line-height: 0.9359;
+  letter-spacing: -0.05em;
   font-kerning: none;
   text-rendering: optimizeSpeed;
 }
 
-@media (min-width: 768px) {
-  .bonus-title {
-    line-height: 1;
-  }
-}
-
 .bonus-title-char {
   display: inline-block;
-  padding-block: 0.14em;
-  margin-block: -0.14em;
+  padding: 0.24em 0.16em;
+  margin: -0.24em -0.16em;
   background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
   background-size: var(--line-w, 100%) 100%;
   background-position: var(--char-x, 0px) 0;
@@ -697,8 +847,8 @@ html.lenis body {
 }
 
 .bonus-title-fallback {
-  padding-block: 0.14em;
-  margin-block: -0.14em;
+  padding: 0.24em 0.16em;
+  margin: -0.24em -0.16em;
   background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
   -webkit-background-clip: text;
   background-clip: text;

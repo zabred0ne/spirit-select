@@ -9,13 +9,13 @@ export const BONUSES: BonusItem[] = [
   {
     id: 'partner-perks',
     navLabel: 'Перки партнёров',
-    title: 'Перки партнёров.',
+    title: 'Перки партнёров',
     descriptionLines: ['Промокод от партнёра клуба,', 'один в месяц.'],
   },
   {
     id: 'private-chat',
     navLabel: 'Закрытый чат',
-    title: 'Закрытый чат.',
+    title: 'Закрытый чат',
     descriptionLines: [
       'Общайся с другими подписчиками',
       'и задавай вопросы клубу.',
@@ -24,7 +24,7 @@ export const BONUSES: BonusItem[] = [
   {
     id: 'open-praks',
     navLabel: 'Открытые праки',
-    title: 'Открытые праки.',
+    title: 'Открытые праки',
     descriptionLines: [
       'В первые месяцы клуб проведёт один пробный тренировочный день.',
     ],
@@ -32,7 +32,7 @@ export const BONUSES: BonusItem[] = [
   {
     id: 'spirit-vault',
     navLabel: 'Spirit Vault',
-    title: 'Spirit Vault.',
+    title: 'Spirit Vault',
     descriptionLines: [
       'Пробная распродажа клубного имущества, подписчики заходят первыми.',
     ],
