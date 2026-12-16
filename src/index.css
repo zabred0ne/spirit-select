@@ -228,8 +228,9 @@ html.lenis body {
   font-weight: 400;
   font-stretch: 280%;
   font-variation-settings: 'wdth' 280, 'SLNT' 0, 'ROND' 0;
-  font-feature-settings: normal;
-  font-kerning: none;
+  font-feature-settings: 'kern' 1;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
   font-size: clamp(38px, min(12.6vw, 11.4svh), 88px);
   line-height: 0.9359;
   letter-spacing: -0.05em;
@@ -251,7 +252,7 @@ html.lenis body {
 .hero-headline-char {
   display: inline-block;
   padding: 0.2em 0.14em;
-  margin: -0.2em -0.14em;
+  margin: -0.2em -0.14em -0.2em calc(-0.14em + var(--kern, 0em));
   background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
   background-size: var(--line-w, 100%) 100%;
   background-position: var(--char-x, 0px) 0;
@@ -585,7 +586,8 @@ html.lenis body {
   font-size: clamp(24px, 6.8vw, 34px);
   line-height: 1.08;
   letter-spacing: -0.035em;
-  font-feature-settings: 'salt' 1;
+  font-feature-settings: 'salt' 1, 'kern' 1;
+  font-kerning: normal;
   padding: 0.14em 0.04em 0.26em 0;
   margin: -0.14em -0.04em -0.26em 0;
   background-image: linear-gradient(
@@ -824,18 +826,18 @@ html.lenis body {
   font-weight: 400;
   font-stretch: 280%;
   font-variation-settings: 'wdth' 280, 'SLNT' 0, 'ROND' 0;
-  font-feature-settings: normal;
+  font-feature-settings: 'kern' 1;
   font-size: var(--bonus-title-size);
   line-height: 0.9359;
   letter-spacing: -0.05em;
-  font-kerning: none;
-  text-rendering: optimizeSpeed;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
 }
 
 .bonus-title-char {
   display: inline-block;
   padding: 0.24em 0.16em;
-  margin: -0.24em -0.16em;
+  margin: -0.24em -0.16em -0.24em calc(-0.16em + var(--kern, 0em));
   background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
   background-size: var(--line-w, 100%) 100%;
   background-position: var(--char-x, 0px) 0;
@@ -886,7 +888,8 @@ html.lenis body {
   font-size: clamp(38px, 9.2vw, 48px);
   line-height: 1;
   letter-spacing: -0.04em;
-  font-feature-settings: 'salt' 1;
+  font-feature-settings: 'salt' 1, 'kern' 1;
+  font-kerning: normal;
   padding-block: 0.14em;
   margin-block: -0.14em;
   background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
@@ -1089,7 +1092,8 @@ html.lenis body {
   font-size: clamp(26px, 6.4vw, 28px);
   line-height: 1.05;
   letter-spacing: -0.84px;
-  font-feature-settings: 'salt' 1;
+  font-feature-settings: 'salt' 1, 'kern' 1;
+  font-kerning: normal;
   padding-block: 0.14em;
   margin-block: -0.14em;
   background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
@@ -1137,7 +1141,8 @@ html.lenis body {
   font-size: clamp(23px, 6vw, 32px);
   line-height: 1.14;
   letter-spacing: -0.03em;
-  font-feature-settings: 'salt' 1;
+  font-feature-settings: 'salt' 1, 'kern' 1;
+  font-kerning: normal;
   padding-block: 0.14em;
   margin-block: -0.14em;
   background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);

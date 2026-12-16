@@ -4,6 +4,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { FEATURES } from '../data/features';
+import {
+  applySplitKerning,
+  measureUnsplitGlyphPositions,
+} from '../lib/splitKerning';
 import { CtaButton } from './CtaButton';
 import featuresBgShardSvg from '../assets/features-bg-shard.svg';
 import heroSpiritTextSvg from '../assets/hero-spirit-text.svg';
@@ -152,13 +156,17 @@ export function FeaturesSection({
       };
 
       if (headlineEl && lineEls.length) {
+        const snapshots = lineEls.map((lineEl) =>
+          measureUnsplitGlyphPositions(lineEl)
+        );
         headlineEl.setAttribute('data-split', 'true');
-        lineEls.forEach((lineEl) => {
+        lineEls.forEach((lineEl, idx) => {
           const split = SplitText.create(lineEl, {
             type: 'chars',
             charsClass: 'hero-headline-char',
             aria: 'auto',
           });
+          applySplitKerning(split.chars, snapshots[idx]);
           syncHeroLineGradient(lineEl, split.chars);
           headlineSplits.push(split);
         });

@@ -5,6 +5,10 @@ import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { BONUSES } from '../data/bonuses';
 import { FramePackStore, type PackClipSpec } from '../lib/framePackStore';
+import {
+  applySplitKerning,
+  measureUnsplitGlyphPositions,
+} from '../lib/splitKerning';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -283,11 +287,13 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
 
         titleEls.forEach((el) => {
           el.classList.remove('bonus-title-fallback');
+          const snapshot = measureUnsplitGlyphPositions(el);
           const split = SplitText.create(el, {
             type: 'words, chars',
             charsClass: 'bonus-title-char',
             aria: 'auto',
           });
+          applySplitKerning(split.chars, snapshot);
           syncGradientSlices(el, split.chars);
           titleSplits.push(split);
         });
