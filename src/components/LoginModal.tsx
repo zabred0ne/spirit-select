@@ -155,7 +155,7 @@ export function LoginModal({ open, onClose, onContinue }: LoginModalProps) {
           type="button"
           onClick={onClose}
           aria-label="Закрыть окно авторизации"
-          className="absolute top-[22px] right-[22px] flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-1 opacity-75 transition-opacity duration-200 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 sm:top-[24px] sm:right-[24px]"
+          className="absolute top-[22px] right-[22px] flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-1 opacity-50 transition-opacity duration-200 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 sm:top-[24px] sm:right-[24px]"
         >
           <img
             src={closeIconSvg}

@@ -1336,8 +1336,8 @@ html.lenis body {
 /* Login Modal (#131730 at 90% + 32px backdrop blur — zero backdrop-root pop-in) */
 .login-modal-surface {
   background-color: rgba(19, 23, 48, 0.9);
-  backdrop-filter: blur(32px);
   -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
 }
 
 .login-modal-counter-num {
@@ -1393,14 +1393,14 @@ html.lenis body {
   from {
     transform: translate3d(0, 16px, 0) scale(0.96);
     background-color: rgba(19, 23, 48, 0);
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0.01px);
+    backdrop-filter: blur(0.01px);
   }
   to {
     transform: translate3d(0, 0, 0) scale(1);
     background-color: rgba(19, 23, 48, 0.9);
-    backdrop-filter: blur(32px);
     -webkit-backdrop-filter: blur(32px);
+    backdrop-filter: blur(32px);
   }
 }
 
