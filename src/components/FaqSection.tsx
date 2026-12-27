@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { FAQ_ITEMS } from '../data/faq';
 import featuresBgShardSvg from '../assets/features-bg-shard.svg';
+import { SiteFooter } from './SiteFooter';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -257,26 +258,10 @@ export function FaqSection() {
         </div>
 
         {/* Bottom-left legal/contacts navigation (in-flow on mobile so it never overlaps; exact Figma 35:995 on md+) */}
-        <footer
+        <SiteFooter
           ref={footerNavRef}
-          aria-label="Дополнительная информация"
-          className="relative z-10 mt-12 flex w-full max-w-[800px] items-center gap-6 md:absolute md:bottom-4 md:left-5 md:mt-0 md:w-auto md:max-w-none"
-        >
-          <a
-            href="#offer"
-            onClick={(e) => e.preventDefault()}
-            className="text-[15px] leading-[20px] font-semibold tracking-[-0.45px] text-[#d3ddf8] no-underline transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60"
-          >
-            Публичная оферта
-          </a>
-          <a
-            href="#contacts"
-            onClick={(e) => e.preventDefault()}
-            className="text-[15px] leading-[20px] font-semibold tracking-[-0.45px] text-[#d3ddf8] no-underline transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60"
-          >
-            Контакты
-          </a>
-        </footer>
+          className="relative z-10 mt-12 w-full max-w-[800px] md:absolute md:bottom-4 md:left-5 md:mt-0 md:w-auto md:max-w-none"
+        />
       </div>
     </section>
   );

@@ -18,6 +18,7 @@ import visaIconSvg from '../assets/account/icon-visa.svg';
 import statusOkIconSvg from '../assets/account/icon-status-ok.svg';
 import statusErrorIconSvg from '../assets/account/icon-status-error.svg';
 import cardGlowSvg from '../assets/account/card-glow.svg';
+import { SiteFooter } from './SiteFooter';
 
 gsap.registerPlugin(useGSAP);
 
@@ -307,9 +308,9 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
   return (
     <div
       ref={pageRef}
-      className="relative min-h-lvh w-full overflow-x-clip bg-[#050710] px-4 pt-[104px] pb-16 sm:px-6 md:pt-[122px] md:pb-[64px]"
+      className="relative flex min-h-lvh w-full flex-col overflow-x-clip bg-[#050710] px-4 pt-[104px] sm:px-5 md:pt-[122px]"
     >
-      <div className="mx-auto flex w-full max-w-[980px] flex-col items-center gap-12 md:gap-[64px]">
+      <div className="mx-auto flex w-full max-w-[980px] flex-1 flex-col items-center gap-12 pb-12 md:gap-[64px] md:pb-[64px]">
         {/* Header: Interactive Member Card + Name + Sliding Tabs (exact Figma 128:152 / 128:154) */}
         <section
           aria-label="Профиль участника Spirit Select"
@@ -820,6 +821,9 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
           </div>
         )}
       </div>
+
+      {/* Same bottom-left legal/contacts footer as Landing (matches Figma 35:995) */}
+      <SiteFooter className="relative z-10 w-full pb-[76px] sm:pb-4" />
 
       {/* Floating bottom-right Member / Founder preview switcher */}
       <div
