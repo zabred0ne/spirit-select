@@ -28,8 +28,7 @@ export interface PaymentHistoryRow {
 export const ACCOUNT_PROFILE = {
   fullName: 'Константин Петропавловский',
   memberSince: 'Участник закрытого клуба с 21 сентября 2026',
-  cardTier: 'MEMBER',
-  cardNumber: '0009',
+  founderNumber: '0009',
   referralUrl: 'https://select.teamspirit.gg/r/jGsg3',
 } as const;
 

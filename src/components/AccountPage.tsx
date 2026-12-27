@@ -11,6 +11,8 @@ import cardAccentSilhouetteSvg from '../assets/card-accent-silhouette.svg';
 import cardSpiritTextSvg from '../assets/card-spirit-text.svg';
 import cardSelectTextSvg from '../assets/card-select-text.svg';
 import cardLogoIconSvg from '../assets/card-logo-icon.svg';
+import founderAccentSilhouetteSvg from '../assets/founder-accent-silhouette.svg';
+import founderLogoSvg from '../assets/founder-logo.svg';
 import copyIconSvg from '../assets/account/icon-copy.svg';
 import visaIconSvg from '../assets/account/icon-visa.svg';
 import statusOkIconSvg from '../assets/account/icon-status-ok.svg';
@@ -20,6 +22,7 @@ import cardGlowSvg from '../assets/account/card-glow.svg';
 gsap.registerPlugin(useGSAP);
 
 export type AccountTabId = 'perks' | 'settings';
+type AccountCardTier = 'member' | 'founder';
 
 interface AccountPageProps {
   onLayoutChange?: () => void;
@@ -48,6 +51,8 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
   const settingsTabRef = useRef<HTMLButtonElement>(null);
 
   const [activeTab, setActiveTab] = useState<AccountTabId>('perks');
+  const [cardTier, setCardTier] = useState<AccountCardTier>('member');
+  const isFounder = cardTier === 'founder';
   const [tabsFade, setTabsFade] = useState<'none' | 'right' | 'left' | 'both'>(
     'none'
   );
@@ -274,6 +279,22 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
     isPointerOverCardRef.current = false;
   };
 
+  const handleSelectCardTier = (nextTier: AccountCardTier) => {
+    if (nextTier === cardTier) return;
+    setCardTier(nextTier);
+    const cardEl = cardTiltRef.current;
+    if (
+      cardEl &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      gsap.fromTo(
+        cardEl,
+        { scale: 0.97 },
+        { scale: 1, duration: 0.38, ease: 'power3.out', overwrite: 'auto' }
+      );
+    }
+  };
+
   const handleTabKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -316,92 +337,143 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
                 onPointerEnter={handleCardPointerEnter}
                 onPointerMove={handleCardPointerMove}
                 onPointerLeave={handleCardPointerLeave}
-                aria-label={`Spirit Select Member Card #${ACCOUNT_PROFILE.cardNumber}`}
-                className="account-member-card relative z-[1] aspect-[3/2] w-full overflow-hidden rounded-[14px] will-change-transform select-none"
+                aria-label={
+                  isFounder
+                    ? `Spirit Select Founder Card #${ACCOUNT_PROFILE.founderNumber}`
+                    : 'Spirit Select Member Card'
+                }
+                className={`relative z-[1] aspect-[3/2] w-full overflow-hidden rounded-[14px] will-change-transform select-none ${
+                  isFounder
+                    ? 'founder-card-surface founder-card-shadow'
+                    : 'account-member-card'
+                }`}
               >
-              {/* Inner glowing geometric Spirit shard silhouette */}
-              <div
-                ref={cardAccentRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute z-0 will-change-transform"
-                style={{
-                  left: '-2.1667%',
-                  bottom: '-0.25%',
-                  width: '270.6667%',
-                  height: '384.25%',
-                }}
-              >
-                <img
-                  src={cardAccentSilhouetteSvg}
-                  alt=""
-                  width={1624}
-                  height={1537}
-                  className="block h-full w-full"
+                {/* Inner geometric Spirit shard silhouette */}
+                <div
+                  ref={cardAccentRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-0 will-change-transform"
+                  style={{
+                    left: '-2.1667%',
+                    bottom: '-0.25%',
+                    width: '270.6667%',
+                    height: '384.25%',
+                  }}
+                >
+                  <img
+                    src={
+                      isFounder
+                        ? founderAccentSilhouetteSvg
+                        : cardAccentSilhouetteSvg
+                    }
+                    alt=""
+                    width={1624}
+                    height={1537}
+                    className="block h-full w-full"
+                  />
+                </div>
+
+                {/* Subtle film dither overlay on Founder light ice gradient */}
+                {isFounder && (
+                  <div
+                    aria-hidden="true"
+                    className="founder-card-grain pointer-events-none absolute inset-0 z-[1]"
+                  />
+                )}
+
+                {/* Moving specular glass sheen */}
+                <div
+                  ref={cardSheenRef}
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 z-[2] opacity-0 ${
+                    isFounder ? 'founder-card-sheen' : 'card-sheen'
+                  }`}
                 />
-              </div>
 
-              {/* Moving specular glass sheen */}
-              <div
-                ref={cardSheenRef}
-                aria-hidden="true"
-                className="card-sheen pointer-events-none absolute inset-0 z-[2] opacity-0"
-              />
+                {/* Top-left SPIRIT ★ SELECT wordmark */}
+                {isFounder ? (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute z-10"
+                    style={{
+                      left: '6.8333%',
+                      top: '7.75%',
+                      width: '27.8333%',
+                      height: '18%',
+                    }}
+                  >
+                    <img
+                      src={founderLogoSvg}
+                      alt=""
+                      width={167}
+                      height={72}
+                      className="block h-full w-full"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute z-10"
+                    style={{
+                      left: '7%',
+                      top: '8%',
+                      width: '27.34%',
+                      height: '17.88%',
+                    }}
+                  >
+                    <div className="absolute inset-[9.67%_26%_38.22%_0]">
+                      <img
+                        src={cardSpiritTextSvg}
+                        alt=""
+                        width={121}
+                        height={38}
+                        className="block h-full w-full"
+                      />
+                    </div>
+                    <div className="absolute inset-[76.89%_2.56%_0_0]">
+                      <img
+                        src={cardSelectTextSvg}
+                        alt=""
+                        width={160}
+                        height={17}
+                        className="block h-full w-full"
+                      />
+                    </div>
+                    <div className="absolute inset-[0_0_38.22%_74%]">
+                      <img
+                        src={cardLogoIconSvg}
+                        alt=""
+                        width={42}
+                        height={44}
+                        className="block h-full w-full"
+                      />
+                    </div>
+                  </div>
+                )}
 
-              {/* Top-left white SPIRIT ★ SELECT wordmark (exact 164x72 on 600x400 proportions) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute z-10"
-                style={{
-                  left: '7%',
-                  top: '8%',
-                  width: '27.34%',
-                  height: '17.88%',
-                }}
-              >
-                <div className="absolute inset-[9.67%_26%_38.22%_0]">
-                  <img
-                    src={cardSpiritTextSvg}
-                    alt=""
-                    width={121}
-                    height={38}
-                    className="block h-full w-full"
-                  />
+                {/* Bottom Geist Mono footer: MEMBER (no number) vs FOUNDER + number */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute right-[7.17%] bottom-[10.75%] left-[6.83%] z-10 flex items-center justify-between whitespace-nowrap ${
+                    isFounder
+                      ? 'founder-card-mono'
+                      : 'account-member-card-mono'
+                  }`}
+                >
+                  <span>{isFounder ? 'FOUNDER' : 'MEMBER'}</span>
+                  {isFounder && (
+                    <span className="tabular-nums">
+                      {ACCOUNT_PROFILE.founderNumber}
+                    </span>
+                  )}
                 </div>
-                <div className="absolute inset-[76.89%_2.56%_0_0]">
-                  <img
-                    src={cardSelectTextSvg}
-                    alt=""
-                    width={160}
-                    height={17}
-                    className="block h-full w-full"
-                  />
-                </div>
-                <div className="absolute inset-[0_0_38.22%_74%]">
-                  <img
-                    src={cardLogoIconSvg}
-                    alt=""
-                    width={42}
-                    height={44}
-                    className="block h-full w-full"
-                  />
-                </div>
-              </div>
-
-              {/* Bottom Geist Mono footer: MEMBER / 0009 */}
-              <div
-                aria-hidden="true"
-                className="account-member-card-mono pointer-events-none absolute right-[7.17%] bottom-[10.75%] left-[6.83%] z-10 flex items-center justify-between whitespace-nowrap"
-              >
-                <span>{ACCOUNT_PROFILE.cardTier}</span>
-                <span className="tabular-nums">
-                  {ACCOUNT_PROFILE.cardNumber}
-                </span>
-              </div>
 
                 {/* Unclipped 1px inner border ring */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-20 rounded-[14px] ring-1 ring-inset ring-[#91cfff]/20"
+                  className={`pointer-events-none absolute inset-0 z-20 rounded-[14px] ring-1 ring-inset ${
+                    isFounder ? 'ring-[#d7fcff]/30' : 'ring-[#91cfff]/20'
+                  }`}
                 />
               </div>
             </div>
@@ -747,6 +819,38 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
             </section>
           </div>
         )}
+      </div>
+
+      {/* Floating bottom-right Member / Founder preview switcher */}
+      <div
+        role="group"
+        aria-label="Переключатель статуса карты"
+        className="account-tier-switcher fixed right-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 inline-flex items-center gap-[4px] rounded-full border border-[#d3ddf8]/12 p-[4px] sm:right-6 sm:bottom-6"
+      >
+        <button
+          type="button"
+          aria-pressed={!isFounder}
+          onClick={() => handleSelectCardTier('member')}
+          className={`cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 ${
+            !isFounder
+              ? 'bg-[#1d2135] text-white'
+              : 'bg-transparent text-[#7786ae] hover:text-[#d3ddf8]'
+          }`}
+        >
+          Member
+        </button>
+        <button
+          type="button"
+          aria-pressed={isFounder}
+          onClick={() => handleSelectCardTier('founder')}
+          className={`cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 ${
+            isFounder
+              ? 'account-tier-founder-active text-[#050710]'
+              : 'bg-transparent text-[#7786ae] hover:text-[#d3ddf8]'
+          }`}
+        >
+          Founder
+        </button>
       </div>
     </div>
   );
