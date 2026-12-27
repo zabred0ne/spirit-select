@@ -2,19 +2,22 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Navbar, type NavSectionId } from './components/Navbar';
+import { Navbar, type AppView, type NavSectionId } from './components/Navbar';
 import { CustomScrollbar } from './components/CustomScrollbar';
 import { SectionTransitions } from './components/SectionTransitions';
 import { FeaturesSection } from './components/FeaturesSection';
 import { BonusesSection } from './components/BonusesSection';
 import { PricingSection } from './components/PricingSection';
 import { FaqSection } from './components/FaqSection';
+import { AccountPage } from './components/AccountPage';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function App() {
+  const [view, setView] = useState<AppView>('landing');
   const [activeNav, setActiveNav] = useState<NavSectionId>('features');
+  const pendingLandingTargetRef = useRef<NavSectionId | 'top' | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const veilRef = useRef<HTMLDivElement>(null);
   const teleportTlRef = useRef<gsap.core.Timeline | null>(null);
@@ -51,75 +54,153 @@ export default function App() {
     []
   );
 
+  const jumpScrollImmediate = useCallback((targetY: number) => {
+    const clampedY = Math.max(0, Math.round(targetY));
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(clampedY, { immediate: true, force: true });
+    } else {
+      window.scrollTo({ top: clampedY, behavior: 'auto' });
+    }
+    ScrollTrigger.update();
+    window.dispatchEvent(new CustomEvent('spirit:teleported'));
+  }, []);
+
   // Instant navigation jump behind a quick 150ms #050710 fade veil (under the Navbar)
   // so skipped intermediate section animations never flash across the screen.
-  const teleportToY = useCallback((targetY: number) => {
-    const clampedY = Math.max(0, Math.round(targetY));
-    if (Math.abs(window.scrollY - clampedY) < 4) return;
+  const teleportToY = useCallback(
+    (targetY: number) => {
+      const clampedY = Math.max(0, Math.round(targetY));
+      if (Math.abs(window.scrollY - clampedY) < 4) return;
 
-    const doInstantJump = () => {
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(clampedY, { immediate: true, force: true });
-      } else {
-        window.scrollTo({ top: clampedY, behavior: 'auto' });
+      const prefersReduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      const veil = veilRef.current;
+
+      if (prefersReduced || !veil) {
+        jumpScrollImmediate(clampedY);
+        return;
       }
-      ScrollTrigger.update();
-      window.dispatchEvent(new CustomEvent('spirit:teleported'));
-    };
 
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    const veil = veilRef.current;
+      teleportTlRef.current?.kill();
+      const tl = gsap.timeline();
+      teleportTlRef.current = tl;
 
-    if (prefersReduced || !veil) {
-      doInstantJump();
-      return;
+      tl.to(veil, {
+        opacity: 1,
+        duration: 0.15,
+        ease: 'power2.in',
+        onComplete: () => {
+          jumpScrollImmediate(clampedY);
+        },
+      })
+        .to({}, { duration: 0.04 })
+        .to(veil, {
+          opacity: 0,
+          duration: 0.28,
+          ease: 'power2.out',
+        });
+    },
+    [jumpScrollImmediate]
+  );
+
+  // Smooth cross-fade view switch between Landing and Account
+  const switchView = useCallback(
+    (nextView: AppView, landingTarget?: NavSectionId | 'top') => {
+      if (nextView === view) {
+        if (nextView === 'account') {
+          teleportToY(0);
+        }
+        return;
+      }
+
+      const prefersReduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      const veil = veilRef.current;
+
+      const commitSwitch = () => {
+        pendingLandingTargetRef.current =
+          nextView === 'landing' ? (landingTarget ?? 'top') : null;
+        setView(nextView);
+        jumpScrollImmediate(0);
+      };
+
+      if (prefersReduced || !veil) {
+        commitSwitch();
+        return;
+      }
+
+      teleportTlRef.current?.kill();
+      const tl = gsap.timeline();
+      teleportTlRef.current = tl;
+
+      tl.to(veil, {
+        opacity: 1,
+        duration: 0.16,
+        ease: 'power2.in',
+        onComplete: commitSwitch,
+      })
+        .to({}, { duration: 0.06 })
+        .to(veil, {
+          opacity: 0,
+          duration: 0.3,
+          ease: 'power2.out',
+        });
+    },
+    [view, teleportToY, jumpScrollImmediate]
+  );
+
+  const resolveSectionDestY = useCallback((sectionId: NavSectionId) => {
+    const target = document.getElementById(sectionId);
+    if (!target) return 0;
+    const triggers = ScrollTrigger.getAll();
+    const match = triggers.find((t) => t.trigger === target && t.pin);
+    if (match) {
+      return sectionId === 'features'
+        ? match.start + (match.end - match.start) * 0.96
+        : match.start;
     }
-
-    teleportTlRef.current?.kill();
-    const tl = gsap.timeline();
-    teleportTlRef.current = tl;
-
-    tl.to(veil, {
-      opacity: 1,
-      duration: 0.15,
-      ease: 'power2.in',
-      onComplete: () => {
-        doInstantJump();
-      },
-    })
-      .to({}, { duration: 0.04 })
-      .to(veil, {
-        opacity: 0,
-        duration: 0.28,
-        ease: 'power2.out',
-      });
+    return target.getBoundingClientRect().top + window.scrollY;
   }, []);
 
   const handleNavigate = useCallback(
     (sectionId: NavSectionId) => {
-      const target = document.getElementById(sectionId);
-      if (!target) return;
-      const triggers = ScrollTrigger.getAll();
-      const match = triggers.find((t) => t.trigger === target && t.pin);
-      if (match) {
-        // Clicking "что входит в подписку" lands cleanly on the fully expanded card; "бонусы" lands at its start
-        const dest =
-          sectionId === 'features'
-            ? match.start + (match.end - match.start) * 0.96
-            : match.start;
-        teleportToY(dest);
+      if (view !== 'landing') {
+        switchView('landing', sectionId);
         return;
       }
-      const y = target.getBoundingClientRect().top + window.scrollY;
-      teleportToY(y);
+      const dest = resolveSectionDestY(sectionId);
+      teleportToY(dest);
     },
-    [teleportToY]
+    [view, switchView, resolveSectionDestY, teleportToY]
   );
 
-  // Silk-smooth weighted Lenis inertia scrolling synced to GSAP's RAF ticker
+  const handleScrollTop = useCallback(() => {
+    if (view !== 'landing') {
+      switchView('landing', 'top');
+      return;
+    }
+    teleportToY(0);
+  }, [view, switchView, teleportToY]);
+
+  const handleOpenAccount = useCallback(() => {
+    switchView('account');
+  }, [switchView]);
+
+  const handleLogout = useCallback(() => {
+    switchView('landing', 'top');
+  }, [switchView]);
+
+  const handleAccountLayoutChange = useCallback(() => {
+    lenisRef.current?.resize();
+    window.dispatchEvent(new Event('resize'));
+  }, []);
+
+  // Silk-smooth weighted Lenis inertia scrolling on Landing only (native OS scroll inside Account)
   useEffect(() => {
+    if (view !== 'landing') return;
+
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
@@ -146,11 +227,35 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [view]);
 
-  // Track which top-level section is currently in view via ScrollTrigger (zero per-frame layout reads).
-  // refreshPriority: -10 guarantees these triggers compute AFTER Features & Bonuses pin-spacers exist.
+  // Sync Lenis & ScrollTrigger whenever view switches (including deferred landing section jumps from Account)
   useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      lenisRef.current?.resize();
+      if (view === 'landing') {
+        ScrollTrigger.refresh();
+        const pending = pendingLandingTargetRef.current;
+        pendingLandingTargetRef.current = null;
+        if (pending && pending !== 'top') {
+          const dest = resolveSectionDestY(pending);
+          jumpScrollImmediate(dest);
+        } else {
+          jumpScrollImmediate(0);
+        }
+      } else {
+        jumpScrollImmediate(0);
+      }
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, [view, resolveSectionDestY, jumpScrollImmediate]);
+
+  // Track which top-level landing section is currently in view via ScrollTrigger
+  useEffect(() => {
+    if (view !== 'landing') return;
+
     const bonusesEl = document.getElementById('bonuses');
     const pricingEl = document.getElementById('pricing');
     const faqEl = document.getElementById('faq');
@@ -211,7 +316,7 @@ export default function App() {
     return () => {
       triggers.forEach((t) => t.kill());
     };
-  }, []);
+  }, [view]);
 
   const handleMenuOpenChange = useCallback((open: boolean) => {
     if (open) {
@@ -223,15 +328,18 @@ export default function App() {
 
   return (
     <main className="min-h-screen w-full bg-[#050710] text-white">
-      {/* Persistent Top Navigation from Figma */}
+      {/* Persistent Top Navigation (Landing & Account modes) */}
       <Navbar
+        view={view}
         activeSection={activeNav}
         onNavigate={handleNavigate}
-        onScrollTop={() => teleportToY(0)}
+        onScrollTop={handleScrollTop}
+        onOpenAccount={handleOpenAccount}
+        onLogout={handleLogout}
         onMenuOpenChange={handleMenuOpenChange}
       />
 
-      {/* Quick cross-fade veil sitting just under the Navbar during instant anchor jumps */}
+      {/* Quick cross-fade veil sitting just under the Navbar during instant anchor jumps & view switches */}
       <div
         ref={veilRef}
         aria-hidden="true"
@@ -241,23 +349,29 @@ export default function App() {
       {/* Bespoke Spirit Select floating glass scroll rail */}
       <CustomScrollbar lenisRef={lenisRef} />
 
-      {/* Block 01: Start Hero -> Features New (editorial 800px interactive list) */}
-      <FeaturesSection
-        onCtaClick={() => handleNavigate('pricing')}
-        onScrollToY={handleScrollToY}
-      />
+      {view === 'account' ? (
+        <AccountPage onLayoutChange={handleAccountLayoutChange} />
+      ) : (
+        <>
+          {/* Block 01: Start Hero -> Features New (3D orbital pivot) */}
+          <FeaturesSection
+            onCtaClick={() => handleNavigate('pricing')}
+            onScrollToY={handleScrollToY}
+          />
 
-      {/* Block 02: Bonuses — pinned 4-stage liquid glass morph + Chromatic Prism RGB */}
-      <BonusesSection onScrollToY={handleScrollToY} />
+          {/* Block 02: Bonuses — pinned 4-stage liquid glass morph + Chromatic Prism RGB */}
+          <BonusesSection onScrollToY={handleScrollToY} />
 
-      {/* Block 03: Pricing + Founder First Wave */}
-      <PricingSection />
+          {/* Block 03: Pricing + Founder First Wave */}
+          <PricingSection />
 
-      {/* Block 04: FAQ & Footer Links (seamless mirrored gradient flow from Pricing) */}
-      <FaqSection />
+          {/* Block 04: FAQ & Footer Links */}
+          <FaqSection />
 
-      {/* Curtain section transitions (Features -> Bonuses -> Pricing) */}
-      <SectionTransitions />
+          {/* Curtain section transitions (Features -> Bonuses -> Pricing -> FAQ) */}
+          <SectionTransitions />
+        </>
+      )}
     </main>
   );
 }

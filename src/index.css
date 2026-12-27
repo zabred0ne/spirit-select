@@ -1187,3 +1187,143 @@ html.lenis body {
   width: 100%;
   background-color: #1e2131;
 }
+
+/* Account & Account Settings (exact Figma 122:98 & 124:486) */
+.account-name-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(28px, 6.8vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-feature-settings: 'salt' 1, 'kern' 1;
+  font-kerning: normal;
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (min-width: 768px) {
+  .account-name-title {
+    font-size: 48px;
+    line-height: 48px;
+  }
+}
+
+.account-member-card {
+  background-image: linear-gradient(
+    133.0167583832963deg,
+    rgb(10, 13, 29) 0%,
+    rgb(25, 32, 60) 50%,
+    rgb(10, 13, 29) 100%
+  );
+  box-shadow:
+    0px 20px 44px 0px rgba(2, 2, 8, 0.45),
+    0px 64px 72px 0px rgba(2, 2, 8, 0.34),
+    0px 120px 96px 0px rgba(2, 2, 8, 0.18);
+  transform-style: preserve-3d;
+}
+
+.account-member-card-mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: clamp(11px, 2.9vw, 14px);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  font-feature-settings: normal;
+  color: #d3ddf8;
+}
+
+.account-tab-pill {
+  background-image: linear-gradient(270deg, #d3ddf8 0%, #ffffff 100%);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, width;
+}
+
+.account-tabs-scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.account-tabs-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.account-tabs-scroller[data-fade='right'] {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 calc(100% - 48px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 calc(100% - 48px),
+    transparent 100%
+  );
+}
+
+.account-tabs-scroller[data-fade='left'] {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 48px,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 48px,
+    #000 100%
+  );
+}
+
+.account-tabs-scroller[data-fade='both'] {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent 100%
+  );
+}
+
+@keyframes account-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+.account-panel-enter {
+  animation: account-panel-in 380ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-tab-pill {
+    transition: none !important;
+  }
+  .account-panel-enter {
+    animation: none !important;
+  }
+}

@@ -3,6 +3,7 @@ import { CtaButton } from './CtaButton';
 import selectLogoSvg from '../assets/select-logo.svg';
 
 export type NavSectionId = 'features' | 'bonuses' | 'pricing' | 'faq';
+export type AppView = 'landing' | 'account';
 
 interface NavLinkItem {
   id: NavSectionId;
@@ -17,20 +18,27 @@ const NAV_LINKS: NavLinkItem[] = [
 ];
 
 interface NavbarProps {
+  view: AppView;
   activeSection: NavSectionId;
   onNavigate: (sectionId: NavSectionId) => void;
   onScrollTop: () => void;
+  onOpenAccount: () => void;
+  onLogout: () => void;
   onMenuOpenChange?: (open: boolean) => void;
 }
 
 export function Navbar({
+  view,
   activeSection,
   onNavigate,
   onScrollTop,
+  onOpenAccount,
+  onLogout,
   onMenuOpenChange,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const isAccount = view === 'account';
 
   // Hard-lock page scroll (iOS Safari + Android Chrome + Lenis + wheel) while mobile drawer is open
   useEffect(() => {
@@ -103,7 +111,13 @@ export function Navbar({
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[62px] px-4 pt-[max(14px,env(safe-area-inset-top))] md:z-40 md:h-[58px] md:px-5 md:pt-4">
+      <header
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 h-[62px] px-4 pt-[max(14px,env(safe-area-inset-top))] md:z-40 md:h-[58px] md:px-5 md:pt-4 ${
+          isAccount
+            ? 'bg-gradient-to-b from-[#050710]/95 via-[#050710]/70 to-transparent'
+            : ''
+        }`}
+      >
         <div className="relative flex w-full items-center justify-between md:items-start">
           {/* Left: Spirit Select logo (36px mobile, exact 42x42 desktop) */}
           <button
@@ -114,7 +128,7 @@ export function Navbar({
               setMenuOpen(false);
               onScrollTop();
             }}
-            aria-label="Spirit Select — наверх"
+            aria-label="Spirit Select — на главную"
             className="nav-magnetic pointer-events-auto relative shrink-0 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#050710]"
           >
             <img
@@ -126,13 +140,13 @@ export function Navbar({
             />
           </button>
 
-          {/* Center: 4 navigation links on tablet/desktop */}
+          {/* Center: navigation links on tablet/desktop */}
           <nav
             aria-label="Основная навигация"
             className="pointer-events-auto absolute left-1/2 top-0 hidden -translate-x-1/2 items-center gap-4 whitespace-nowrap md:flex lg:gap-6"
           >
             {NAV_LINKS.map((item) => {
-              const isActive = activeSection === item.id;
+              const isActive = !isAccount && activeSection === item.id;
               return (
                 <button
                   key={item.id}
@@ -151,22 +165,71 @@ export function Navbar({
                 </button>
               );
             })}
+
+            {isAccount && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="h-[16px] w-px shrink-0 bg-[#1e2131]"
+                />
+                <button
+                  type="button"
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
+                  onClick={() => onOpenAccount()}
+                  aria-current="page"
+                  className="nav-magnetic -mx-1.5 -my-1.5 cursor-pointer border-0 bg-transparent px-1.5 py-1.5 text-[13.5px] leading-[20px] font-semibold tracking-[-0.4px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 lg:text-[15px] lg:tracking-[-0.45px]"
+                >
+                  личный кабинет
+                </button>
+              </>
+            )}
           </nav>
 
-          {/* Right: iridescent CTA + mobile menu toggle */}
-          <div className="pointer-events-auto flex items-center gap-3">
-            <button
-              type="button"
-              onPointerMove={handleMagneticMove}
-              onPointerLeave={handleMagneticLeave}
-              onClick={() => {
-                setMenuOpen(false);
-                onNavigate('pricing');
-              }}
-              className="nav-magnetic nav-cta-gradient -mx-1.5 -my-1.5 shrink-0 cursor-pointer border-0 bg-transparent px-1.5 py-1.5 text-right text-[14px] leading-[20px] font-semibold tracking-[-0.4px] whitespace-nowrap hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 md:text-[15px] md:tracking-[-0.45px]"
-            >
-              оформить подписку
-            </button>
+          {/* Right: Trailing actions (Landing: оформить подписку + войти в аккаунт; Account: выйти из аккаунта) + mobile menu toggle */}
+          <div className="pointer-events-auto flex items-center gap-3 md:gap-5 lg:gap-[24px]">
+            {isAccount ? (
+              <button
+                type="button"
+                onPointerMove={handleMagneticMove}
+                onPointerLeave={handleMagneticLeave}
+                onClick={() => {
+                  setMenuOpen(false);
+                  onLogout();
+                }}
+                className="nav-magnetic -mx-1.5 -my-1.5 shrink-0 cursor-pointer border-0 bg-transparent px-1.5 py-1.5 text-right text-[14px] leading-[20px] font-semibold tracking-[-0.4px] whitespace-nowrap text-[#d3ddf8] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 md:text-[15px] md:tracking-[-0.45px]"
+              >
+                выйти из аккаунта
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onNavigate('pricing');
+                  }}
+                  className="nav-magnetic nav-cta-gradient -mx-1.5 -my-1.5 shrink-0 cursor-pointer border-0 bg-transparent px-1.5 py-1.5 text-right text-[14px] leading-[20px] font-semibold tracking-[-0.4px] whitespace-nowrap hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 md:text-[15px] md:tracking-[-0.45px]"
+                >
+                  оформить подписку
+                </button>
+
+                <button
+                  type="button"
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenAccount();
+                  }}
+                  className="nav-magnetic -mx-1.5 -my-1.5 hidden shrink-0 cursor-pointer border-0 bg-transparent px-1.5 py-1.5 text-right text-[13.5px] leading-[20px] font-semibold tracking-[-0.4px] whitespace-nowrap text-[#d3ddf8] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 md:inline-flex lg:text-[15px] lg:tracking-[-0.45px]"
+                >
+                  войти в аккаунт
+                </button>
+              </>
+            )}
 
             <button
               ref={menuButtonRef}
@@ -207,8 +270,8 @@ export function Navbar({
         }`}
       >
         <nav aria-label="Мобильная навигация" className="flex flex-col gap-1">
-          {NAV_LINKS.map((item, idx) => {
-            const isActive = activeSection === item.id;
+          {NAV_LINKS.map((item) => {
+            const isActive = !isAccount && activeSection === item.id;
             return (
               <div key={item.id}>
                 <button
@@ -226,24 +289,48 @@ export function Navbar({
                     {item.label}
                   </span>
                 </button>
-                {idx < NAV_LINKS.length - 1 && (
-                  <div className="h-px w-full bg-[#1e2131]" />
-                )}
+                <div className="h-px w-full bg-[#1e2131]" />
               </div>
             );
           })}
+
+          <div>
+            <button
+              type="button"
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={() => {
+                setMenuOpen(false);
+                if (isAccount) {
+                  onLogout();
+                } else {
+                  onOpenAccount();
+                }
+              }}
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 text-left transition-opacity active:opacity-70"
+            >
+              <span
+                className={`text-[26px] leading-[32px] font-semibold tracking-[-0.03em] ${
+                  isAccount ? 'mobile-nav-link' : 'text-[#d3ddf8]'
+                }`}
+              >
+                {isAccount ? 'выйти из аккаунта' : 'войти в аккаунт'}
+              </span>
+            </button>
+          </div>
         </nav>
 
-        <div className="flex w-full flex-col items-center gap-4">
-          <CtaButton
-            tabIndex={menuOpen ? 0 : -1}
-            onClick={() => handleMobileSelect('pricing')}
-            className="w-full cursor-pointer whitespace-nowrap"
-          />
-          <p className="pricing-copy m-0 text-center text-[#d3ddf8]/85 tabular-nums">
-            от 350 ₽ / месяц
-          </p>
-        </div>
+        {!isAccount && (
+          <div className="flex w-full flex-col items-center gap-4">
+            <CtaButton
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={() => handleMobileSelect('pricing')}
+              className="w-full cursor-pointer whitespace-nowrap"
+            />
+            <p className="pricing-copy m-0 text-center text-[#d3ddf8]/85 tabular-nums">
+              от 350 ₽ / месяц
+            </p>
+          </div>
+        )}
       </div>
     </>
   );
