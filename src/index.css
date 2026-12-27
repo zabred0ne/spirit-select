@@ -25,7 +25,7 @@
   font-family: 'TSpirit Work 26';
   font-style: normal;
   font-weight: 400;
-  font-stretch: 100% 400%;
+  font-stretch: 100% 800%;
   font-display: swap;
   src: url('./assets/fonts/tspirit-work-26.ttf') format('truetype');
 }
@@ -84,7 +84,7 @@
 /* Bold editorial Bonuses headlines on mobile/portrait (< 768px) so Exclusion text extends cleanly past the glass icon */
 @media (max-width: 767px) {
   :root {
-    --bonus-title-size: clamp(42px, 14.2vw, 76px);
+    --bonus-title-size: clamp(38px, 12.8vw, 72px);
     --bonus-copy-size: 15px;
     --bonus-copy-lh: 21px;
     --bonus-desc-size: 18px;
@@ -222,16 +222,16 @@ html.lenis body {
   background-repeat: repeat;
 }
 
-/* Start Hero typography & CTA pill (TSpirit Work 26 wdth 280, 156/146, -7.8px tracking) */
+/* Start Hero typography & CTA pill (TSpirit Work 26 v1.020 Wide wdth 400, 156/146, -5% tracking) */
 .hero-headline {
   font-family: var(--font-brand);
   font-weight: 400;
-  font-stretch: 280%;
-  font-variation-settings: 'wdth' 280, 'SLNT' 0, 'ROND' 0;
+  font-stretch: 400%;
+  font-variation-settings: 'wdth' 400, 'SLNT' 0, 'ROND' 0;
   font-feature-settings: 'kern' 1;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
-  font-size: clamp(38px, min(12.6vw, 11.4svh), 88px);
+  font-size: clamp(32px, min(11.4vw, 10.6svh), 82px);
   line-height: 0.9359;
   letter-spacing: -0.05em;
   padding: 0.18em 0.1em;
@@ -824,8 +824,8 @@ html.lenis body {
 .bonus-title {
   font-family: var(--font-brand);
   font-weight: 400;
-  font-stretch: 280%;
-  font-variation-settings: 'wdth' 280, 'SLNT' 0, 'ROND' 0;
+  font-stretch: 400%;
+  font-variation-settings: 'wdth' 400, 'SLNT' 0, 'ROND' 0;
   font-feature-settings: 'kern' 1;
   font-size: var(--bonus-title-size);
   line-height: 0.9359;
@@ -1323,7 +1323,129 @@ html.lenis body {
   .account-tab-pill {
     transition: none !important;
   }
-  .account-panel-enter {
+  .account-panel-enter,
+  .login-modal-backdrop,
+  .login-modal-card,
+  .login-digit-reel,
+  .login-digit-blur-pulse {
     animation: none !important;
+    transition: none !important;
   }
+}
+
+/* Login Modal (#131730 at 90% + 32px backdrop blur — zero backdrop-root pop-in) */
+.login-modal-surface {
+  background-color: rgba(19, 23, 48, 0.9);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+}
+
+.login-modal-counter-num {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-stretch: 400%;
+  font-variation-settings: 'wdth' 400, 'SLNT' 0, 'ROND' 0;
+  font-feature-settings: 'kern' 1;
+  font-size: 56px;
+  line-height: 56px;
+  letter-spacing: -0.05em;
+  padding: 0.14em 0.12em;
+  margin: -0.14em -0.12em;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.login-modal-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(24px, 6vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-feature-settings: 'salt' 1, 'kern' 1;
+  font-kerning: normal;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d3ddf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (min-width: 640px) {
+  .login-modal-title {
+    font-size: 32px;
+    line-height: 32px;
+  }
+}
+
+@keyframes login-backdrop-in {
+  from {
+    background-color: rgba(5, 7, 16, 0);
+  }
+  to {
+    background-color: rgba(5, 7, 16, 0.55);
+  }
+}
+
+@keyframes login-card-in {
+  from {
+    transform: translate3d(0, 16px, 0) scale(0.96);
+    background-color: rgba(19, 23, 48, 0);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+    background-color: rgba(19, 23, 48, 0.9);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+  }
+}
+
+@keyframes login-content-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.login-modal-backdrop {
+  background-color: rgba(5, 7, 16, 0.55);
+  animation: login-backdrop-in 260ms ease-out backwards;
+}
+
+.login-modal-card {
+  animation: login-card-in 340ms var(--ease-out-expo) backwards;
+}
+
+.login-modal-content {
+  animation: login-content-in 260ms ease-out backwards;
+}
+
+.login-digit-viewport {
+  height: 84px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 16%,
+    #000 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 16%,
+    #000 84%,
+    transparent 100%
+  );
+}
+
+.login-digit-reel {
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }

@@ -10,12 +10,14 @@ import { BonusesSection } from './components/BonusesSection';
 import { PricingSection } from './components/PricingSection';
 import { FaqSection } from './components/FaqSection';
 import { AccountPage } from './components/AccountPage';
+import { LoginModal } from './components/LoginModal';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function App() {
   const [view, setView] = useState<AppView>('landing');
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [activeNav, setActiveNav] = useState<NavSectionId>('features');
   const pendingLandingTargetRef = useRef<NavSectionId | 'top' | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -185,10 +187,26 @@ export default function App() {
   }, [view, switchView, teleportToY]);
 
   const handleOpenAccount = useCallback(() => {
+    if (view === 'account') {
+      teleportToY(0);
+      return;
+    }
+    lenisRef.current?.stop();
+    setLoginModalOpen(true);
+  }, [view, teleportToY]);
+
+  const handleCloseLoginModal = useCallback(() => {
+    setLoginModalOpen(false);
+    lenisRef.current?.start();
+  }, []);
+
+  const handleContinueToAccount = useCallback(() => {
+    setLoginModalOpen(false);
     switchView('account');
   }, [switchView]);
 
   const handleLogout = useCallback(() => {
+    setLoginModalOpen(false);
     switchView('landing', 'top');
   }, [switchView]);
 
@@ -349,10 +367,19 @@ export default function App() {
       {/* Bespoke Spirit Select floating glass scroll rail */}
       <CustomScrollbar lenisRef={lenisRef} />
 
+      {/* Intermediate Login Modal before entering Account (no external redirect yet) */}
+      <LoginModal
+        open={loginModalOpen}
+        onClose={handleCloseLoginModal}
+        onContinue={handleContinueToAccount}
+      />
+
       {view === 'account' ? (
-        <AccountPage onLayoutChange={handleAccountLayoutChange} />
+        <div key="account-view">
+          <AccountPage onLayoutChange={handleAccountLayoutChange} />
+        </div>
       ) : (
-        <>
+        <div key="landing-view">
           {/* Block 01: Start Hero -> Features New (3D orbital pivot) */}
           <FeaturesSection
             onCtaClick={() => handleNavigate('pricing')}
@@ -370,7 +397,7 @@ export default function App() {
 
           {/* Curtain section transitions (Features -> Bonuses -> Pricing -> FAQ) */}
           <SectionTransitions />
-        </>
+        </div>
       )}
     </main>
   );
