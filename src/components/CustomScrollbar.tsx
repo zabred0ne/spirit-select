@@ -14,6 +14,7 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const hideTimerRef = useRef<number | null>(null);
+  const isScrollingRef = useRef(false);
   const isDraggingRef = useRef(false);
   const dragGrabOffsetRef = useRef(0);
   const thumbHRef = useRef(72);
@@ -25,6 +26,7 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
       ? window.matchMedia(DESKTOP_FINE_MQ).matches
       : false
   );
+  const [isScrollable, setIsScrollable] = useState(true);
   const [isScrolling, setIsScrolling] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -54,6 +56,8 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
 
     const docH = document.documentElement.scrollHeight;
     const viewH = window.innerHeight;
+    const scrollable = docH - viewH > 2;
+    setIsScrollable((prev) => (prev === scrollable ? prev : scrollable));
     const maxScroll = Math.max(1, docH - viewH);
     const trackH = track.clientHeight;
     if (trackH <= 0) return;
@@ -76,11 +80,15 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
     if (!enabled) return;
 
     const wake = () => {
-      setIsScrolling(true);
+      if (!isScrollingRef.current) {
+        isScrollingRef.current = true;
+        setIsScrolling(true);
+      }
       if (hideTimerRef.current !== null) {
         window.clearTimeout(hideTimerRef.current);
       }
       hideTimerRef.current = window.setTimeout(() => {
+        isScrollingRef.current = false;
         setIsScrolling(false);
       }, 1150);
     };
@@ -187,7 +195,11 @@ export function CustomScrollbar({ lenisRef }: CustomScrollbarProps) {
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
       className={`custom-scrollbar-shell fixed right-1.5 top-[72px] bottom-[22px] z-50 w-6 select-none transition-opacity duration-300 ${
-        active ? 'opacity-100' : 'opacity-40'
+        !isScrollable
+          ? 'pointer-events-none opacity-0'
+          : active
+            ? 'opacity-100'
+            : 'opacity-40'
       }`}
     >
       <div

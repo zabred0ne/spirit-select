@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  clamp01,
+  easeInOutCubic,
+  easeOutCubic,
+  lerp,
+  prefersReducedMotion,
+} from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-const easeInOutCubic = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 // Ordered section IDs sharing unified transitions:
 // - Desktop (>= 768px): parallax depth Curtain
@@ -24,14 +25,12 @@ function resetStage(el: HTMLElement | null) {
 
 export function SectionTransitions() {
   useEffect(() => {
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    if (prefersReduced) return;
+    if (prefersReducedMotion()) return;
 
     const stages = new Map<string, HTMLElement>();
     const dimmers = new Map<string, HTMLDivElement>();
     const dimmerTo = new Map<string, gsap.QuickToFunc>();
+    const lastAppliedKey = new Map<string, string>();
 
     document
       .querySelectorAll<HTMLElement>('[data-transition-stage]')
@@ -57,6 +56,7 @@ export function SectionTransitions() {
       });
 
     const resetAll = () => {
+      lastAppliedKey.clear();
       stages.forEach((el) => resetStage(el));
       dimmers.forEach((d) => {
         gsap.set(d, { opacity: 0 });
@@ -132,9 +132,21 @@ export function SectionTransitions() {
           } else if (idx > 0 && inP < 0.999) {
             dimOpacity = lerp(0.5, 0, easeOutCubic(clamp01(inP * 1.45)));
           }
+          const nextKey = `m:${dimOpacity.toFixed(4)}`;
+          if (!immediate && lastAppliedKey.get(id) === nextKey) return;
+          lastAppliedKey.set(id, nextKey);
           setDimmer(id, dimOpacity, immediate);
           return;
         }
+
+        const nextKey =
+          outP > 0.001
+            ? `out:${outP.toFixed(4)}`
+            : idx > 0 && inP < 0.999
+              ? `in:${inP.toFixed(4)}`
+              : 'rest';
+        if (!immediate && lastAppliedKey.get(id) === nextKey) return;
+        lastAppliedKey.set(id, nextKey);
 
         if (outP > 0.001) {
           applyDesktopOut(stage, outP);

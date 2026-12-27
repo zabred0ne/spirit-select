@@ -5,9 +5,19 @@ import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { FEATURES } from '../data/features';
 import {
+  clamp01,
+  easeInOutCubic,
+  easeInOutSine,
+  easeOutCubic,
+  lerp,
+  prefersReducedMotion,
+} from '../lib/motion';
+import {
   applySplitKerning,
   measureUnsplitGlyphPositions,
+  syncSplitGradientSlices,
 } from '../lib/splitKerning';
+import { useFontsReady } from '../lib/useFontsReady';
 import { CtaButton } from './CtaButton';
 import featuresBgShardSvg from '../assets/features-bg-shard.svg';
 import heroSpiritTextSvg from '../assets/hero-spirit-text.svg';
@@ -19,35 +29,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 const TOTAL = FEATURES.length;
 const ITEM_DURATION_SEC = 3.4;
 const FEATURES_REST_P = 0.96;
-
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
-const easeInOutCubic = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-function syncHeroLineGradient(lineEl: HTMLElement, chars: Element[]) {
-  if (!chars.length) return;
-  const lineRect = lineEl.getBoundingClientRect();
-  if (lineRect.width <= 0) return;
-
-  const rects = chars.map((ch) => (ch as HTMLElement).getBoundingClientRect());
-  let minLeft = lineRect.left;
-  let maxRight = lineRect.right;
-  for (const r of rects) {
-    if (r.left < minLeft) minLeft = r.left;
-    if (r.right > maxRight) maxRight = r.right;
-  }
-
-  const lineWidthPx = `${Math.ceil(maxRight - minLeft + 4)}px`;
-  chars.forEach((ch, idx) => {
-    const el = ch as HTMLElement;
-    const offsetX = -(rects[idx].left - minLeft);
-    el.style.setProperty('--line-w', lineWidthPx);
-    el.style.setProperty('--char-x', `${offsetX.toFixed(2)}px`);
-  });
-}
 
 interface FeaturesSectionProps {
   onCtaClick?: () => void;
@@ -98,31 +79,15 @@ export function FeaturesSection({
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [timelineReady, setTimelineReady] = useState(false);
   const [heroInteractive, setHeroInteractive] = useState(true);
-  const [fontsReady, setFontsReady] = useState(false);
+  const fontsReady = useFontsReady();
   const [heroReady, setHeroReady] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (!cancelled) setFontsReady(true);
-      });
-    } else {
-      setFontsReady(true);
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Unified optical-blur Hero entrance (matches Pricing & FAQ un-blur rhythm + gentle letter-by-letter headline wave)
   useGSAP(
     () => {
       if (!fontsReady) return;
 
-      const prefersReduced = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-      ).matches;
+      const prefersReduced = prefersReducedMotion();
       const scrolledDown = window.scrollY >= window.innerHeight * 0.3;
 
       if (prefersReduced || scrolledDown) {
@@ -167,7 +132,7 @@ export function FeaturesSection({
             aria: 'auto',
           });
           applySplitKerning(split.chars, snapshots[idx]);
-          syncHeroLineGradient(lineEl, split.chars);
+          syncSplitGradientSlices(lineEl, split.chars);
           headlineSplits.push(split);
         });
       }
@@ -636,11 +601,7 @@ export function FeaturesSection({
     const activeBar = progressRefs.current[activeIndex];
     if (!activeBar) return;
 
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    if (prefersReduced) {
+    if (prefersReducedMotion()) {
       gsap.set(activeBar, { scaleX: 1, opacity: 1 });
       return;
     }
@@ -741,7 +702,7 @@ export function FeaturesSection({
             {/* Horizontal SPIRIT ★ SELECT wordmark */}
             <div
               ref={heroLogoRef}
-              className="relative mb-[clamp(24px,3.2svh,30px)] w-[clamp(205px,56vw,280px)] will-change-transform select-none md:mb-[clamp(28px,3.889svh,42px)] md:w-[clamp(240px,20.833vw,400px)]"
+              className="relative mb-[clamp(24px,3.2svh,30px)] w-[clamp(205px,56vw,280px)] will-change-transform select-none md:mb-[clamp(28px,3.889svh,42px)] md:w-[clamp(260px,25vw,400px)]"
               style={{ aspectRatio: '400 / 42' }}
               aria-label="Spirit Select"
             >
@@ -826,14 +787,14 @@ export function FeaturesSection({
             }`}
           >
             <div
-              className={`flex w-full flex-col items-center gap-3.5 sm:max-w-[314px] sm:gap-[20px] ${
+              className={`flex w-full flex-col items-center gap-3.5 sm:w-auto sm:gap-[20px] ${
                 heroInteractive ? 'pointer-events-auto' : 'pointer-events-none'
               }`}
             >
-              <div ref={heroCtaRef} className="w-full will-change-transform">
+              <div ref={heroCtaRef} className="w-full sm:w-auto will-change-transform">
                 <CtaButton
                   onClick={onCtaClick}
-                  className="w-full cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]"
+                  className="w-full cursor-pointer whitespace-nowrap sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]"
                 />
               </div>
               <p

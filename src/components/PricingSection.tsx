@@ -3,9 +3,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { CtaButton } from './CtaButton';
+import { MembershipTierCard } from './MembershipTierCard';
+import { prefersReducedMotion } from '../lib/motion';
 import pricingCheckboxSvg from '../assets/pricing-checkbox.svg';
-import founderAccentSilhouetteSvg from '../assets/founder-accent-silhouette.svg';
-import founderLogoSvg from '../assets/founder-logo.svg';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -40,15 +40,8 @@ export function PricingSection() {
   const priceNumRef = useRef<HTMLSpanElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
 
-  // Founder panel & interactive 3D card refs
+  // Founder panel ref
   const founderPanelRef = useRef<HTMLDivElement>(null);
-  const founderCardTiltRef = useRef<HTMLDivElement>(null);
-  const founderAccentRef = useRef<HTMLDivElement>(null);
-  const founderSheenRef = useRef<HTMLDivElement>(null);
-  const founderTiltXToRef = useRef<gsap.QuickToFunc | null>(null);
-  const founderTiltYToRef = useRef<gsap.QuickToFunc | null>(null);
-  const founderAccentXToRef = useRef<gsap.QuickToFunc | null>(null);
-  const founderAccentYToRef = useRef<gsap.QuickToFunc | null>(null);
 
   const animatedPriceRef = useRef({ value: PRICES.yearly.monthlyValue });
   const hasMountedRef = useRef(false);
@@ -68,11 +61,7 @@ export function PricingSection() {
       return;
     }
 
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    if (prefersReduced) {
+    if (prefersReducedMotion()) {
       animatedPriceRef.current.value = targetVal;
       if (priceNumRef.current) {
         priceNumRef.current.textContent = String(targetVal);
@@ -107,7 +96,6 @@ export function PricingSection() {
       const dividers = dividerRefs.current.filter(Boolean) as HTMLDivElement[];
       const rows = rowRefs.current.filter(Boolean) as HTMLDivElement[];
       const founderPanel = founderPanelRef.current;
-      const founderTilt = founderCardTiltRef.current;
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -126,36 +114,6 @@ export function PricingSection() {
       });
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Canonical rotationX / rotationY 3D push-away tilt on the Founder card
-        if (founderTilt) {
-          gsap.set(founderTilt, {
-            rotationX: 0,
-            rotationY: 0,
-            transformPerspective: 800,
-            transformOrigin: 'center center',
-          });
-          founderTiltXToRef.current = gsap.quickTo(founderTilt, 'rotationX', {
-            duration: 0.36,
-            ease: 'power3.out',
-          });
-          founderTiltYToRef.current = gsap.quickTo(founderTilt, 'rotationY', {
-            duration: 0.36,
-            ease: 'power3.out',
-          });
-        }
-        if (founderAccentRef.current) {
-          founderAccentXToRef.current = gsap.quickTo(
-            founderAccentRef.current,
-            'x',
-            { duration: 0.4, ease: 'power3.out' }
-          );
-          founderAccentYToRef.current = gsap.quickTo(
-            founderAccentRef.current,
-            'y',
-            { duration: 0.4, ease: 'power3.out' }
-          );
-        }
-
         let hasEntered = false;
         let enterTl: gsap.core.Timeline | null = null;
 
@@ -350,10 +308,6 @@ export function PricingSection() {
           enterTl?.kill();
           enterTrigger.kill();
           resetTrigger.kill();
-          founderTiltXToRef.current = null;
-          founderTiltYToRef.current = null;
-          founderAccentXToRef.current = null;
-          founderAccentYToRef.current = null;
         };
       });
 
@@ -366,40 +320,6 @@ export function PricingSection() {
 
   const toggleBilling = () => {
     setBilling((prev) => (prev === 'yearly' ? 'monthly' : 'yearly'));
-  };
-
-  const handleFounderPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch' || !founderTiltXToRef.current) return;
-    const el = founderCardTiltRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const dx = nx - 0.5;
-    const dy = ny - 0.5;
-
-    // Push-away 3D tilt (±8°): hovered corner gently recedes into the screen
-    founderTiltXToRef.current?.(-dy * 16);
-    founderTiltYToRef.current?.(dx * 16);
-    founderAccentXToRef.current?.(-dx * 18);
-    founderAccentYToRef.current?.(-dy * 14);
-
-    if (founderSheenRef.current) {
-      founderSheenRef.current.style.setProperty('--sx', `${(nx * 100).toFixed(1)}%`);
-      founderSheenRef.current.style.setProperty('--sy', `${(ny * 100).toFixed(1)}%`);
-      founderSheenRef.current.style.opacity = '0.85';
-    }
-  };
-
-  const handleFounderPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
-    founderTiltXToRef.current?.(0);
-    founderTiltYToRef.current?.(0);
-    founderAccentXToRef.current?.(0);
-    founderAccentYToRef.current?.(0);
-    if (founderSheenRef.current) {
-      founderSheenRef.current.style.opacity = '0';
-    }
   };
 
   return (
@@ -530,9 +450,9 @@ export function PricingSection() {
             {/* Footer CTA & Total Caption (node 33:717) */}
             <div
               ref={footerRef}
-              className="flex w-full flex-col items-center gap-4 sm:max-w-[314px] sm:gap-[20px]"
+              className="flex w-full flex-col items-center gap-4 sm:w-auto sm:gap-[20px]"
             >
-              <CtaButton className="w-full cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]" />
+              <CtaButton className="w-full cursor-pointer whitespace-nowrap sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]" />
 
               <p
                 aria-hidden={!isYearly}
@@ -550,83 +470,8 @@ export function PricingSection() {
             id="founder"
             className="founder-panel flex w-full max-w-[500px] shrink-0 flex-col items-center justify-between gap-6 rounded-[24px] p-6 sm:gap-8 sm:rounded-[30px] sm:p-[42px] lg:h-[594px]"
           >
-            {/* Live Vector + Dithered Horizontal Founder Card (exact Figma 41:1323: icy platinum gradient, dark wordmark, unclipped 1px rim) */}
-            <div
-              ref={founderCardTiltRef}
-              onPointerMove={handleFounderPointerMove}
-              onPointerLeave={handleFounderPointerLeave}
-              aria-label="Spirit Select Founder Card #0001"
-              className="founder-card-surface founder-card-shadow relative z-[1] aspect-[3/2] w-full overflow-hidden rounded-[14px] will-change-transform select-none"
-            >
-              {/* Crisp Vector Spirit Star Shard (exact Figma 41:1324 proportional placement on 600x400) */}
-              <div
-                ref={founderAccentRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute z-0 will-change-transform"
-                style={{
-                  left: '-2.1667%',
-                  bottom: '-0.25%',
-                  width: '270.6667%',
-                  height: '384.25%',
-                }}
-              >
-                <img
-                  src={founderAccentSilhouetteSvg}
-                  alt=""
-                  width={1624}
-                  height={1537}
-                  className="block h-full w-full"
-                />
-              </div>
-
-              {/* Subtle film dither overlay keeps the light ice gradient silky smooth */}
-              <div
-                aria-hidden="true"
-                className="founder-card-grain pointer-events-none absolute inset-0 z-[1]"
-              />
-
-              {/* Interactive pearlescent specular sheen */}
-              <div
-                ref={founderSheenRef}
-                aria-hidden="true"
-                className="founder-card-sheen pointer-events-none absolute inset-0 z-[2] opacity-0 transition-opacity duration-300"
-              />
-
-              {/* Crisp Dark Monochrome SPIRIT ★ SELECT Wordmark (exact Figma 41:1391: 167x72 at left 41, top 31 on 600x400) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute z-10"
-                style={{
-                  left: '6.8333%',
-                  top: '7.75%',
-                  width: '27.8333%',
-                  height: '18%',
-                }}
-              >
-                <img
-                  src={founderLogoSvg}
-                  alt=""
-                  width={167}
-                  height={72}
-                  className="block h-full w-full"
-                />
-              </div>
-
-              {/* Crisp live Geist Mono Footer (exact Figma 41:1325: #261800) */}
-              <div
-                aria-hidden="true"
-                className="founder-card-mono pointer-events-none absolute right-[7.17%] bottom-[10.75%] left-[6.83%] z-10 flex items-center justify-between whitespace-nowrap"
-              >
-                <span>FOUNDER</span>
-                <span className="tabular-nums">0001</span>
-              </div>
-
-              {/* Crisp unclipped 1px inner border ring painted cleanly above every corner */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 rounded-[14px] ring-1 ring-inset ring-[#d7fcff]/30"
-              />
-            </div>
+            {/* Live Vector + Dithered Horizontal Founder Card (exact Figma 41:1323) */}
+            <MembershipTierCard variant="founder" cardNumber="0001" />
 
             {/* Founder Copy Block (node 35:876) — elevated above card ambient shadow */}
             <div className="relative z-20 flex w-full flex-col items-start gap-[10px] px-[6px]">

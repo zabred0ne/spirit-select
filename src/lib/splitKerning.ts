@@ -80,3 +80,32 @@ export function applySplitKerning(
     }
   }
 }
+
+/**
+ * Aligns a shared horizontal text gradient seamlessly across SplitText-wrapped
+ * character spans by computing each glyph's offset relative to the full line box.
+ */
+export function syncSplitGradientSlices(
+  containerEl: HTMLElement,
+  chars: Element[]
+): void {
+  if (!chars.length) return;
+  const containerRect = containerEl.getBoundingClientRect();
+  if (containerRect.width <= 0) return;
+
+  const rects = chars.map((ch) => (ch as HTMLElement).getBoundingClientRect());
+  let minLeft = containerRect.left;
+  let maxRight = containerRect.right;
+  for (const r of rects) {
+    if (r.left < minLeft) minLeft = r.left;
+    if (r.right > maxRight) maxRight = r.right;
+  }
+
+  const lineWidthPx = `${Math.ceil(maxRight - minLeft + 4)}px`;
+  chars.forEach((ch, idx) => {
+    const el = ch as HTMLElement;
+    const offsetX = -(rects[idx].left - minLeft);
+    el.style.setProperty('--line-w', lineWidthPx);
+    el.style.setProperty('--char-x', `${offsetX.toFixed(2)}px`);
+  });
+}

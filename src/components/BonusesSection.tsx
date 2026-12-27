@@ -8,7 +8,9 @@ import { FramePackStore, type PackClipSpec } from '../lib/framePackStore';
 import {
   applySplitKerning,
   measureUnsplitGlyphPositions,
+  syncSplitGradientSlices,
 } from '../lib/splitKerning';
+import { useFontsReady } from '../lib/useFontsReady';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -30,28 +32,6 @@ const TOTAL_FRAMES = PACK_CLIPS.reduce((sum, clip) => sum + clip.count, 0);
 const KEYFRAME_INDICES = Array.from({ length: SEGMENTS + 1 }, (_, s) =>
   Math.round((s / SEGMENTS) * (TOTAL_FRAMES - 1))
 );
-
-function syncGradientSlices(titleEl: HTMLElement, chars: Element[]) {
-  if (!chars.length) return;
-  const titleRect = titleEl.getBoundingClientRect();
-  if (titleRect.width <= 0) return;
-
-  const rects = chars.map((ch) => (ch as HTMLElement).getBoundingClientRect());
-  let minLeft = titleRect.left;
-  let maxRight = titleRect.right;
-  for (const r of rects) {
-    if (r.left < minLeft) minLeft = r.left;
-    if (r.right > maxRight) maxRight = r.right;
-  }
-
-  const lineWidthPx = `${Math.ceil(maxRight - minLeft + 4)}px`;
-  chars.forEach((ch, idx) => {
-    const el = ch as HTMLElement;
-    const offsetX = -(rects[idx].left - minLeft);
-    el.style.setProperty('--line-w', lineWidthPx);
-    el.style.setProperty('--char-x', `${offsetX.toFixed(2)}px`);
-  });
-}
 
 interface BonusesSectionProps {
   onScrollToY?: (
@@ -84,7 +64,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
   const canvasSize = isMobileTier ? 600 : 940;
 
   const [activeStage, setActiveStage] = useState(0);
-  const [fontsReady, setFontsReady] = useState(false);
+  const fontsReady = useFontsReady();
 
   const drawFrame = useCallback((frameIdx: number, force = false) => {
     const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, frameIdx));
@@ -162,20 +142,6 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
       storeRef.current = null;
     };
   }, [drawFrame, isMobileTier]);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (!cancelled) setFontsReady(true);
-      });
-    } else {
-      setFontsReady(true);
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const jumpToStage = useCallback(
     (stageIdx: number) => {
@@ -294,7 +260,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
             aria: 'auto',
           });
           applySplitKerning(split.chars, snapshot);
-          syncGradientSlices(el, split.chars);
+          syncSplitGradientSlices(el, split.chars);
           titleSplits.push(split);
         });
 
@@ -313,7 +279,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           gradRafId = requestAnimationFrame(() => {
             gradRafId = 0;
             titleEls.forEach((el, i) => {
-              syncGradientSlices(el, titleSplits[i].chars);
+              syncSplitGradientSlices(el, titleSplits[i].chars);
             });
           });
         };

@@ -64,10 +64,10 @@
   /* Bonuses section fluid tokens: exact Figma 1920x1080 (156px title, 24px/32px copy, 64px gutters) */
   --bonus-pad-x: clamp(20px, 3.3333vw, 64px);
   --bonus-pad-y: clamp(24px, 5.926svh, 64px);
-  --bonus-title-size: clamp(32px, min(8.125vw, 14.444svh), 156px);
-  --bonus-copy-size: clamp(15px, min(1.25vw, 2.222svh), 24px);
+  --bonus-title-size: clamp(72px, min(9.8vw, 16.5svh), 156px);
+  --bonus-copy-size: clamp(16px, min(1.7vw, 2.5svh), 24px);
   --bonus-copy-lh: calc(var(--bonus-copy-size) * 1.3333);
-  --bonus-desc-w: clamp(260px, 24.219vw, 465px);
+  --bonus-desc-w: clamp(280px, 26vw, 465px);
 }
 
 /* Mobile legibility boost inside the scaled 600x800 Membership Card (stays balanced at ~0.58-0.62 cardScale) */
@@ -81,10 +81,10 @@
   }
 }
 
-/* Bold editorial Bonuses headlines on mobile/portrait (< 768px) so Exclusion text extends cleanly past the glass icon */
+/* Bold editorial Bonuses headlines on mobile/portrait (< 768px) */
 @media (max-width: 767px) {
   :root {
-    --bonus-title-size: clamp(38px, 12.8vw, 72px);
+    --bonus-title-size: clamp(42px, 12.6vw, 76px);
     --bonus-copy-size: 15px;
     --bonus-copy-lh: 21px;
     --bonus-desc-size: 18px;
@@ -231,7 +231,7 @@ html.lenis body {
   font-feature-settings: 'kern' 1;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
-  font-size: clamp(32px, min(11.4vw, 10.6svh), 82px);
+  font-size: clamp(42px, min(12.2vw, 11.5svh), 92px);
   line-height: 0.9359;
   letter-spacing: -0.05em;
   padding: 0.18em 0.1em;
@@ -265,14 +265,14 @@ html.lenis body {
 
 @media (min-width: 768px) {
   .hero-headline {
-    font-size: clamp(62px, min(8.125vw, 14.444svh), 156px);
+    font-size: clamp(88px, min(11.6vw, 16.5svh), 156px);
   }
 }
 
 .hero-subtitle {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(15px, min(3.9vw, 2.222svh), 24px);
+  font-size: clamp(16px, 4.1vw, 20px);
   line-height: 1.5;
   letter-spacing: 0.02em;
   color: #d3ddf8;
@@ -281,7 +281,7 @@ html.lenis body {
 
 @media (min-width: 768px) {
   .hero-subtitle {
-    font-size: clamp(16px, min(1.25vw, 2.222svh), 24px);
+    font-size: clamp(18px, min(1.85vw, 2.7svh), 24px);
   }
 }
 
@@ -298,12 +298,12 @@ html.lenis body {
   isolation: isolate;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(19px, 4.8vw, 22px);
+  font-size: clamp(19px, 5.4vw, 22px);
   line-height: 1.45;
   letter-spacing: 0;
   color: #ffffff;
   font-feature-settings: 'salt' 1;
-  padding: 0.82em 1.5em 0.88em;
+  padding: 17px 28px 19px;
   border: 0;
   border-radius: 100px;
   background-image: linear-gradient(
@@ -319,11 +319,12 @@ html.lenis body {
     box-shadow 360ms var(--ease-out-expo);
 }
 
-@media (min-width: 640px) {
+/* Keep exact original Figma CTA size (24px / 36px, 74px height) everywhere from 480px up */
+@media (min-width: 480px) {
   .hero-cta-pill {
-    font-size: clamp(18px, min(1.25vw, 2.222svh), 24px);
-    line-height: 1.5;
-    padding: 0.75em 1.75em 0.8333em;
+    font-size: 24px;
+    line-height: 36px;
+    padding: 18px 42px 20px;
   }
 }
 
@@ -643,13 +644,13 @@ html.lenis body {
 
 @media (min-width: 768px) {
   .features-new-title {
-    font-size: clamp(32px, min(3.4vw, 4.444svh), 48px);
+    font-size: clamp(34px, min(4.3vw, 5.5svh), 48px);
     line-height: 1;
     letter-spacing: -0.04em;
   }
 
   .features-new-caption {
-    font-size: clamp(17px, min(1.5vw, 2.222svh), 24px);
+    font-size: clamp(18px, min(1.9vw, 2.75svh), 24px);
     line-height: 1.5;
     padding-top: 6px;
   }
@@ -900,14 +901,14 @@ html.lenis body {
 
 @media (min-width: 768px) {
   .pricing-title {
-    font-size: clamp(36px, 4.2vw, 48px);
+    font-size: 48px;
   }
 }
 
 .pricing-copy {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(16px, 1.8vw, 20px);
+  font-size: clamp(17px, 4.3vw, 20px);
   line-height: 24px;
   letter-spacing: 0.2px;
   font-feature-settings: 'salt' 1;
@@ -1153,7 +1154,7 @@ html.lenis body {
 
 @media (min-width: 768px) {
   .faq-question {
-    font-size: clamp(24px, 2.4vw, 32px);
+    font-size: clamp(26px, 3.1vw, 32px);
     line-height: 1.1;
   }
 }
@@ -1169,7 +1170,7 @@ html.lenis body {
 
 @media (min-width: 768px) {
   .faq-answer {
-    font-size: clamp(17px, 1.5vw, 20px);
+    font-size: clamp(18px, 1.95vw, 20px);
     line-height: 24px;
   }
 }
@@ -1342,8 +1343,7 @@ html.lenis body {
   .account-panel-enter,
   .login-modal-backdrop,
   .login-modal-card,
-  .login-digit-reel,
-  .login-digit-blur-pulse {
+  .login-digit-reel {
     animation: none !important;
     transition: none !important;
   }

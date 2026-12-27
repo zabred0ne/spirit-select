@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CtaButton } from './CtaButton';
+import { useScrollLock } from '../lib/useScrollLock';
 import selectLogoSvg from '../assets/select-logo.svg';
 
 export type NavSectionId = 'features' | 'bonuses' | 'pricing' | 'faq';
@@ -40,7 +41,9 @@ export function Navbar({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const isAccount = view === 'account';
 
-  // Hard-lock page scroll (iOS Safari + Android Chrome + Lenis + wheel) while mobile drawer is open
+  useScrollLock(menuOpen);
+
+  // Sync mobile drawer open state with parent + bind Escape and desktop resize close
   useEffect(() => {
     onMenuOpenChange?.(menuOpen);
     if (!menuOpen) return;
@@ -54,35 +57,13 @@ export function Navbar({
     const onResize = () => {
       if (window.innerWidth >= 768) setMenuOpen(false);
     };
-    const preventScroll = (e: Event) => {
-      e.preventDefault();
-    };
-
-    const html = document.documentElement;
-    const body = document.body;
-    const prevHtmlOverflow = html.style.overflow;
-    const prevBodyOverflow = body.style.overflow;
-    const prevBodyTouchAction = body.style.touchAction;
-
-    html.classList.add('lenis-stopped');
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-    body.style.touchAction = 'none';
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize, { passive: true });
-    window.addEventListener('touchmove', preventScroll, { passive: false });
-    window.addEventListener('wheel', preventScroll, { passive: false });
 
     return () => {
-      html.classList.remove('lenis-stopped');
-      html.style.overflow = prevHtmlOverflow;
-      body.style.overflow = prevBodyOverflow;
-      body.style.touchAction = prevBodyTouchAction;
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('touchmove', preventScroll);
-      window.removeEventListener('wheel', preventScroll);
     };
   }, [menuOpen, onMenuOpenChange]);
 

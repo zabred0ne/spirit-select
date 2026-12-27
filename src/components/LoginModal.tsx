@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import closeIconSvg from '../assets/account/icon-close.svg';
+import { prefersReducedMotion } from '../lib/motion';
+import { useScrollLock } from '../lib/useScrollLock';
 
 interface LoginModalProps {
   open: boolean;
@@ -18,39 +20,46 @@ export function LoginModal({ open, onClose, onContinue }: LoginModalProps) {
   const [secondsLeft, setSecondsLeft] = useState(COUNTDOWN_SECONDS);
   const ringCircleRef = useRef<SVGCircleElement>(null);
   const reelWrapRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const continueBtnRef = useRef<HTMLButtonElement>(null);
   const onContinueRef = useRef(onContinue);
   onContinueRef.current = onContinue;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  // Hard-lock scroll & bind Escape while modal is open
+  useScrollLock(open);
+
+  // Bind Escape, trap Tab focus inside dialog, and restore trigger focus on close
   useEffect(() => {
     if (!open) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onCloseRef.current();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = [closeBtnRef.current, continueBtnRef.current].filter(
+          Boolean
+        ) as HTMLButtonElement[];
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !focusables.includes(document.activeElement as HTMLButtonElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last || !focusables.includes(document.activeElement as HTMLButtonElement)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
-    const preventScroll = (e: Event) => {
-      e.preventDefault();
-    };
-
-    const html = document.documentElement;
-    const body = document.body;
-    const prevHtmlOverflow = html.style.overflow;
-    const prevBodyOverflow = body.style.overflow;
-    const prevBodyTouchAction = body.style.touchAction;
-
-    html.classList.add('lenis-stopped');
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-    body.style.touchAction = 'none';
 
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('touchmove', preventScroll, { passive: false });
-    window.addEventListener('wheel', preventScroll, { passive: false });
 
     const focusRaf = requestAnimationFrame(() => {
       continueBtnRef.current?.focus();
@@ -58,13 +67,10 @@ export function LoginModal({ open, onClose, onContinue }: LoginModalProps) {
 
     return () => {
       cancelAnimationFrame(focusRaf);
-      html.classList.remove('lenis-stopped');
-      html.style.overflow = prevHtmlOverflow;
-      body.style.overflow = prevBodyOverflow;
-      body.style.touchAction = prevBodyTouchAction;
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('touchmove', preventScroll);
-      window.removeEventListener('wheel', preventScroll);
+      if (previouslyFocused && previouslyFocused.isConnected) {
+        previouslyFocused.focus();
+      }
     };
   }, [open]);
 
@@ -99,10 +105,7 @@ export function LoginModal({ open, onClose, onContinue }: LoginModalProps) {
         lastWhole = nextWhole;
         setSecondsLeft(nextWhole);
         const reelWrap = reelWrapRef.current;
-        if (
-          reelWrap &&
-          !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ) {
+        if (reelWrap && !prefersReducedMotion()) {
           reelWrap.animate(
             [
               { filter: 'blur(0px)' },
@@ -152,6 +155,7 @@ export function LoginModal({ open, onClose, onContinue }: LoginModalProps) {
         <div className="login-modal-content flex w-full flex-col items-center gap-[32px]">
         {/* Top-right Close button (exact Figma 130:345) */}
         <button
+          ref={closeBtnRef}
           type="button"
           onClick={onClose}
           aria-label="Закрыть окно авторизации"

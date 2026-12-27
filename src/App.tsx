@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { prefersReducedMotion } from './lib/motion';
 import { Navbar, type AppView, type NavSectionId } from './components/Navbar';
 import { CustomScrollbar } from './components/CustomScrollbar';
 import { SectionTransitions } from './components/SectionTransitions';
@@ -9,8 +10,13 @@ import { FeaturesSection } from './components/FeaturesSection';
 import { BonusesSection } from './components/BonusesSection';
 import { PricingSection } from './components/PricingSection';
 import { FaqSection } from './components/FaqSection';
-import { AccountPage } from './components/AccountPage';
-import { LoginModal } from './components/LoginModal';
+
+const AccountPage = lazy(() =>
+  import('./components/AccountPage').then((m) => ({ default: m.AccountPage }))
+);
+const LoginModal = lazy(() =>
+  import('./components/LoginModal').then((m) => ({ default: m.LoginModal }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -18,6 +24,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 export default function App() {
   const [view, setView] = useState<AppView>('landing');
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState<NavSectionId>('features');
   const pendingLandingTargetRef = useRef<NavSectionId | 'top' | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -74,12 +81,9 @@ export default function App() {
       const clampedY = Math.max(0, Math.round(targetY));
       if (Math.abs(window.scrollY - clampedY) < 4) return;
 
-      const prefersReduced = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-      ).matches;
       const veil = veilRef.current;
 
-      if (prefersReduced || !veil) {
+      if (prefersReducedMotion() || !veil) {
         jumpScrollImmediate(clampedY);
         return;
       }
@@ -116,9 +120,6 @@ export default function App() {
         return;
       }
 
-      const prefersReduced = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-      ).matches;
       const veil = veilRef.current;
 
       const commitSwitch = () => {
@@ -128,7 +129,7 @@ export default function App() {
         jumpScrollImmediate(0);
       };
 
-      if (prefersReduced || !veil) {
+      if (prefersReducedMotion() || !veil) {
         commitSwitch();
         return;
       }
@@ -191,13 +192,11 @@ export default function App() {
       teleportToY(0);
       return;
     }
-    lenisRef.current?.stop();
     setLoginModalOpen(true);
   }, [view, teleportToY]);
 
   const handleCloseLoginModal = useCallback(() => {
     setLoginModalOpen(false);
-    lenisRef.current?.start();
   }, []);
 
   const handleContinueToAccount = useCallback(() => {
@@ -218,11 +217,7 @@ export default function App() {
   // Silk-smooth weighted Lenis inertia scrolling on Landing only (native OS scroll inside Account)
   useEffect(() => {
     if (view !== 'landing') return;
-
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    if (prefersReduced) return;
+    if (prefersReducedMotion()) return;
 
     const lenis = new Lenis({
       lerp: 0.075,
@@ -336,13 +331,16 @@ export default function App() {
     };
   }, [view]);
 
-  const handleMenuOpenChange = useCallback((open: boolean) => {
-    if (open) {
-      lenisRef.current?.stop();
+  // Single source of truth for pausing Lenis whenever mobile drawer OR login modal is open
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (loginModalOpen || menuOpen) {
+      lenis.stop();
     } else {
-      lenisRef.current?.start();
+      lenis.start();
     }
-  }, []);
+  }, [loginModalOpen, menuOpen, view]);
 
   return (
     <main className="min-h-screen w-full bg-[#050710] text-white">
@@ -354,7 +352,7 @@ export default function App() {
         onScrollTop={handleScrollTop}
         onOpenAccount={handleOpenAccount}
         onLogout={handleLogout}
-        onMenuOpenChange={handleMenuOpenChange}
+        onMenuOpenChange={setMenuOpen}
       />
 
       {/* Quick cross-fade veil sitting just under the Navbar during instant anchor jumps & view switches */}
@@ -367,16 +365,24 @@ export default function App() {
       {/* Bespoke Spirit Select floating glass scroll rail */}
       <CustomScrollbar lenisRef={lenisRef} />
 
-      {/* Intermediate Login Modal before entering Account (no external redirect yet) */}
-      <LoginModal
-        open={loginModalOpen}
-        onClose={handleCloseLoginModal}
-        onContinue={handleContinueToAccount}
-      />
+      {/* Intermediate Login Modal before entering Account (lazy-loaded on demand) */}
+      {loginModalOpen && (
+        <Suspense fallback={null}>
+          <LoginModal
+            open={loginModalOpen}
+            onClose={handleCloseLoginModal}
+            onContinue={handleContinueToAccount}
+          />
+        </Suspense>
+      )}
 
       {view === 'account' ? (
         <div key="account-view">
-          <AccountPage onLayoutChange={handleAccountLayoutChange} />
+          <Suspense
+            fallback={<div className="min-h-lvh w-full bg-[#050710]" />}
+          >
+            <AccountPage onLayoutChange={handleAccountLayoutChange} />
+          </Suspense>
         </div>
       ) : (
         <div key="landing-view">
