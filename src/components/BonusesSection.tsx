@@ -6,11 +6,11 @@ import { useGSAP } from '@gsap/react';
 import { BONUSES } from '../data/bonuses';
 import { FramePackStore, type PackClipSpec } from '../lib/framePackStore';
 import {
-  applySplitKerning,
+  applyBatchedSplitKerningAndGradient,
   measureUnsplitGlyphPositions,
-  syncSplitGradientSlices,
+  syncBatchedSplitGradients,
 } from '../lib/splitKerning';
-import { useFontsReady } from '../lib/useFontsReady';
+import { useBrandFontReady } from '../lib/useFontsReady';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -64,7 +64,7 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
   const canvasSize = isMobileTier ? 600 : 940;
 
   const [activeStage, setActiveStage] = useState(0);
-  const fontsReady = useFontsReady();
+  const fontsReady = useBrandFontReady();
 
   const drawFrame = useCallback((frameIdx: number, force = false) => {
     const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, frameIdx));
@@ -110,32 +110,58 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
       },
     });
     storeRef.current = store;
-    store.loadKeyframes();
 
-    const startPacks = () => {
+    // Defer 4 keyframes + 3 binary SPK1 packs (~6-10MB) until the user actually scrolls
+    // past Hero, teleports via Navbar, or #bonuses enters the viewport (rootMargin: 0px
+    // prevents premature trigger at y=100vh before FeaturesSection's pin-spacer mounts).
+    let loadingStarted = false;
+    let io: IntersectionObserver | null = null;
+
+    const startLoading = () => {
+      if (loadingStarted) return;
+      loadingStarted = true;
+      io?.disconnect();
+      window.removeEventListener('scroll', onScrollTrigger);
+      window.removeEventListener('spirit:teleported', onTeleportTrigger);
+      store.loadKeyframes();
       store.startPacks();
     };
 
-    const sectionEl = sectionRef.current;
-    let io: IntersectionObserver | null = null;
-    if (sectionEl) {
-      io = new IntersectionObserver(
-        (entries) => {
-          if (entries[0]?.isIntersecting) {
-            startPacks();
-            io?.disconnect();
-          }
-        },
-        { rootMargin: '1800px 0px' }
-      );
-      io.observe(sectionEl);
-    }
+    const onScrollTrigger = () => {
+      if (window.scrollY > 120) {
+        startLoading();
+      }
+    };
 
-    const idleTimer = window.setTimeout(startPacks, 2200);
+    const onTeleportTrigger = () => {
+      if (window.scrollY > 120) {
+        startLoading();
+      }
+    };
+
+    if (window.scrollY > 120) {
+      startLoading();
+    } else {
+      window.addEventListener('scroll', onScrollTrigger, { passive: true });
+      window.addEventListener('spirit:teleported', onTeleportTrigger);
+      const sectionEl = sectionRef.current;
+      if (sectionEl) {
+        io = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]?.isIntersecting) {
+              startLoading();
+            }
+          },
+          { rootMargin: '0px' }
+        );
+        io.observe(sectionEl);
+      }
+    }
 
     return () => {
       io?.disconnect();
-      window.clearTimeout(idleTimer);
+      window.removeEventListener('scroll', onScrollTrigger);
+      window.removeEventListener('spirit:teleported', onTeleportTrigger);
       ctxRef.current = null;
       lastDrawnFrameRef.current = -1;
       store.dispose();
@@ -251,16 +277,19 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
         const titleSplits: SplitText[] = [];
         const descSplits: SplitText[] = [];
 
+        // Phase 1: Batch all unsplit glyph measurements BEFORE any DOM mutations
+        const snapshots = titleEls.map((el) =>
+          measureUnsplitGlyphPositions(el)
+        );
+
+        // Phase 2: Batch all SplitText DOM mutations across titles & descriptions
         titleEls.forEach((el) => {
           el.classList.remove('bonus-title-fallback');
-          const snapshot = measureUnsplitGlyphPositions(el);
           const split = SplitText.create(el, {
             type: 'words, chars',
             charsClass: 'bonus-title-char',
             aria: 'auto',
           });
-          applySplitKerning(split.chars, snapshot);
-          syncSplitGradientSlices(el, split.chars);
           titleSplits.push(split);
         });
 
@@ -273,14 +302,26 @@ export function BonusesSection({ onScrollToY }: BonusesSectionProps) {
           descSplits.push(split);
         });
 
+        // Phase 3: Single batched layout read -> single batched style write (zero interleaved reflows)
+        applyBatchedSplitKerningAndGradient(
+          titleEls.map((el, i) => ({
+            container: el,
+            chars: titleSplits[i].chars,
+            snapshot: snapshots[i],
+          }))
+        );
+
         let gradRafId = 0;
         const resyncGradients = () => {
           if (gradRafId) cancelAnimationFrame(gradRafId);
           gradRafId = requestAnimationFrame(() => {
             gradRafId = 0;
-            titleEls.forEach((el, i) => {
-              syncSplitGradientSlices(el, titleSplits[i].chars);
-            });
+            syncBatchedSplitGradients(
+              titleEls.map((el, i) => ({
+                container: el,
+                chars: titleSplits[i].chars,
+              }))
+            );
           });
         };
 

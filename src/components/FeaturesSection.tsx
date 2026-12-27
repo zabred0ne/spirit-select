@@ -13,11 +13,10 @@ import {
   prefersReducedMotion,
 } from '../lib/motion';
 import {
-  applySplitKerning,
+  applyBatchedSplitKerningAndGradient,
   measureUnsplitGlyphPositions,
-  syncSplitGradientSlices,
 } from '../lib/splitKerning';
-import { useFontsReady } from '../lib/useFontsReady';
+import { useBrandFontReady } from '../lib/useFontsReady';
 import { CtaButton } from './CtaButton';
 import featuresBgShardSvg from '../assets/features-bg-shard.svg';
 import heroSpiritTextSvg from '../assets/hero-spirit-text.svg';
@@ -79,7 +78,7 @@ export function FeaturesSection({
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [timelineReady, setTimelineReady] = useState(false);
   const [heroInteractive, setHeroInteractive] = useState(true);
-  const fontsReady = useFontsReady();
+  const fontsReady = useBrandFontReady();
   const [heroReady, setHeroReady] = useState(false);
 
   // Unified optical-blur Hero entrance (matches Pricing & FAQ un-blur rhythm + gentle letter-by-letter headline wave)
@@ -121,20 +120,28 @@ export function FeaturesSection({
       };
 
       if (headlineEl && lineEls.length) {
+        // Phase 1: Batch all unsplit glyph measurements BEFORE any DOM writes
         const snapshots = lineEls.map((lineEl) =>
           measureUnsplitGlyphPositions(lineEl)
         );
+        // Phase 2: Batch all SplitText DOM mutations
         headlineEl.setAttribute('data-split', 'true');
-        lineEls.forEach((lineEl, idx) => {
+        lineEls.forEach((lineEl) => {
           const split = SplitText.create(lineEl, {
             type: 'chars',
             charsClass: 'hero-headline-char',
             aria: 'auto',
           });
-          applySplitKerning(split.chars, snapshots[idx]);
-          syncSplitGradientSlices(lineEl, split.chars);
           headlineSplits.push(split);
         });
+        // Phase 3: Single batched read -> single batched write for kerning & gradient alignment
+        applyBatchedSplitKerningAndGradient(
+          lineEls.map((lineEl, idx) => ({
+            container: lineEl,
+            chars: headlineSplits[idx].chars,
+            snapshot: snapshots[idx],
+          }))
+        );
       }
 
       setHeroReady(true);
@@ -151,78 +158,7 @@ export function FeaturesSection({
       if (logoEl) {
         tl.fromTo(
           logoEl,
-          { y: 22, opacity: 0, filter: 'blur(8px)' },
-          {
-            y: 0,
-            opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.78,
-            ease: 'power3.out',
-            clearProps: 'transform,filter',
-          },
-          0.04
-        );
-      }
-
-      // 2. Headline crystallizes letter-by-letter in a smooth staircase wave with optical blur
-      headlineSplits.forEach((split, lineIdx) => {
-        if (!split.chars.length) return;
-        tl.fromTo(
-          split.chars,
-          { y: 26, opacity: 0, filter: 'blur(10px)' },
-          {
-            y: 0,
-            opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.78,
-            stagger: 0.026,
-            ease: 'power3.out',
-            clearProps: 'transform,filter',
-          },
-          0.12 + lineIdx * 0.15
-        );
-      });
-
-      // 3. Subtitle glides up softly from blur
-      if (subtitleEl) {
-        tl.fromTo(
-          subtitleEl,
-          { y: 22, opacity: 0, filter: 'blur(8px)' },
-          {
-            y: 0,
-            opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.74,
-            ease: 'power3.out',
-            clearProps: 'transform,filter',
-          },
-          0.42
-        );
-      }
-
-      // 4. Bottom CTA pill rises with subtle scale & blur (matches Pricing footer)
-      if (ctaEl) {
-        tl.fromTo(
-          ctaEl,
-          { y: 26, scale: 0.96, opacity: 0, filter: 'blur(8px)' },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.74,
-            ease: 'power3.out',
-            clearProps: 'transform,filter',
-          },
-          0.54
-        );
-      }
-
-      // 5. Starting price caption softens into focus right beneath the CTA
-      if (priceEl) {
-        tl.fromTo(
-          priceEl,
-          { y: 16, opacity: 0, filter: 'blur(6px)' },
+          { y: 20, opacity: 0, filter: 'blur(8px)' },
           {
             y: 0,
             opacity: 1,
@@ -231,7 +167,78 @@ export function FeaturesSection({
             ease: 'power3.out',
             clearProps: 'transform,filter',
           },
-          0.66
+          0
+        );
+      }
+
+      // 2. Headline crystallizes letter-by-letter in a smooth staircase wave with optical blur
+      headlineSplits.forEach((split, lineIdx) => {
+        if (!split.chars.length) return;
+        tl.fromTo(
+          split.chars,
+          { y: 22, opacity: 0, filter: 'blur(9px)' },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.62,
+            stagger: 0.022,
+            ease: 'power3.out',
+            clearProps: 'transform,filter',
+          },
+          0.02 + lineIdx * 0.12
+        );
+      });
+
+      // 3. Subtitle glides up softly from blur
+      if (subtitleEl) {
+        tl.fromTo(
+          subtitleEl,
+          { y: 18, opacity: 0, filter: 'blur(7px)' },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.6,
+            ease: 'power3.out',
+            clearProps: 'transform,filter',
+          },
+          0.24
+        );
+      }
+
+      // 4. Bottom CTA pill rises with subtle scale & blur (matches Pricing footer)
+      if (ctaEl) {
+        tl.fromTo(
+          ctaEl,
+          { y: 22, scale: 0.96, opacity: 0, filter: 'blur(7px)' },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.6,
+            ease: 'power3.out',
+            clearProps: 'transform,filter',
+          },
+          0.34
+        );
+      }
+
+      // 5. Starting price caption softens into focus right beneath the CTA
+      if (priceEl) {
+        tl.fromTo(
+          priceEl,
+          { y: 14, opacity: 0, filter: 'blur(6px)' },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.52,
+            ease: 'power3.out',
+            clearProps: 'transform,filter',
+          },
+          0.44
         );
       }
 
@@ -243,11 +250,11 @@ export function FeaturesSection({
           {
             opacity: 0.85,
             y: 0,
-            duration: 0.55,
+            duration: 0.48,
             ease: 'power2.out',
             clearProps: 'transform',
           },
-          0.8
+          0.56
         );
       }
 

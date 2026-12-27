@@ -1,4 +1,4 @@
-interface GlyphSnapshot {
+export interface GlyphSnapshot {
   fontSize: number;
   entries: Array<{
     left: number;
@@ -42,70 +42,116 @@ export function measureUnsplitGlyphPositions(
 }
 
 /**
- * Re-applies real OpenType GPOS kerning pair offsets in responsive `em` units
- * onto SplitText-wrapped character elements via the `--kern` CSS variable.
+ * Re-applies OpenType GPOS kerning offsets (`--kern`) AND aligns shared horizontal
+ * text gradients (`--line-w`, `--char-x`) across multiple SplitText-wrapped elements
+ * using ONE batched layout read followed by ONE batched style write (zero interleaved reflows).
  */
-export function applySplitKerning(
-  chars: Element[],
-  snapshot: GlyphSnapshot | null
+export function applyBatchedSplitKerningAndGradient(
+  items: Array<{
+    container: HTMLElement;
+    chars: Element[];
+    snapshot: GlyphSnapshot | null;
+  }>
 ): void {
-  if (!snapshot || chars.length !== snapshot.entries.length) return;
+  // Phase 1: Single batched layout read across all containers and characters
+  const measured = items.map(({ container, chars, snapshot }) => ({
+    containerRect: container.getBoundingClientRect(),
+    charRects: chars.map((ch) => (ch as HTMLElement).getBoundingClientRect()),
+    chars,
+    snapshot,
+  }));
 
-  const { fontSize, entries } = snapshot;
-  const splitRects = chars.map((ch) =>
-    (ch as HTMLElement).getBoundingClientRect()
-  );
+  // Phase 2: Pure math + batched CSS custom property writes (zero layout reads)
+  for (const { containerRect, charRects, chars, snapshot } of measured) {
+    if (!chars.length || containerRect.width <= 0) continue;
 
-  for (let i = 1; i < chars.length; i++) {
-    if (entries[i].afterSpace) continue;
+    const kernPx = new Float64Array(chars.length);
+    const kernEm = new Float64Array(chars.length);
 
-    // Only kern adjacent glyphs on the same line
-    if (Math.abs(entries[i].top - entries[i - 1].top) > fontSize * 0.5) {
-      continue;
+    if (snapshot && chars.length === snapshot.entries.length) {
+      const { fontSize, entries } = snapshot;
+      for (let i = 1; i < chars.length; i++) {
+        if (entries[i].afterSpace) continue;
+        if (Math.abs(entries[i].top - entries[i - 1].top) > fontSize * 0.5) {
+          continue;
+        }
+        if (
+          Math.abs(charRects[i].top - charRects[i - 1].top) >
+          fontSize * 0.5
+        ) {
+          continue;
+        }
+        const nativeStep = entries[i].left - entries[i - 1].left;
+        const splitStep = charRects[i].left - charRects[i - 1].left;
+        const deltaPx = nativeStep - splitStep;
+        if (Math.abs(deltaPx) > 0.25 && Math.abs(deltaPx) < fontSize * 0.6) {
+          kernPx[i] = deltaPx;
+          kernEm[i] = deltaPx / fontSize;
+        }
+      }
     }
-    if (Math.abs(splitRects[i].top - splitRects[i - 1].top) > fontSize * 0.5) {
-      continue;
+
+    // Compute final glyph left/right after cumulative kerning on each line (no 2nd reflow!)
+    const finalLeft = new Float64Array(chars.length);
+    let cumulativeShift = 0;
+    let minLeft = containerRect.left;
+    let maxRight = containerRect.right;
+
+    for (let i = 0; i < chars.length; i++) {
+      if (i > 0 && Math.abs(charRects[i].top - charRects[i - 1].top) > 10) {
+        cumulativeShift = 0;
+      }
+      cumulativeShift += kernPx[i];
+      const l = charRects[i].left + cumulativeShift;
+      const r = charRects[i].right + cumulativeShift;
+      finalLeft[i] = l;
+      if (l < minLeft) minLeft = l;
+      if (r > maxRight) maxRight = r;
     }
 
-    const nativeStep = entries[i].left - entries[i - 1].left;
-    const splitStep = splitRects[i].left - splitRects[i - 1].left;
-    const deltaPx = nativeStep - splitStep;
+    const lineWidthPx = `${Math.ceil(maxRight - minLeft + 4)}px`;
 
-    if (Math.abs(deltaPx) > 0.25 && Math.abs(deltaPx) < fontSize * 0.6) {
-      const kernEm = deltaPx / fontSize;
-      (chars[i] as HTMLElement).style.setProperty(
-        '--kern',
-        `${kernEm.toFixed(4)}em`
-      );
+    for (let i = 0; i < chars.length; i++) {
+      const el = chars[i] as HTMLElement;
+      if (kernEm[i] !== 0) {
+        el.style.setProperty('--kern', `${kernEm[i].toFixed(4)}em`);
+      }
+      el.style.setProperty('--line-w', lineWidthPx);
+      el.style.setProperty('--char-x', `${(-(finalLeft[i] - minLeft)).toFixed(2)}px`);
     }
   }
 }
 
 /**
- * Aligns a shared horizontal text gradient seamlessly across SplitText-wrapped
- * character spans by computing each glyph's offset relative to the full line box.
+ * Re-aligns shared horizontal text gradients after viewport resize in one batched pass.
  */
-export function syncSplitGradientSlices(
-  containerEl: HTMLElement,
-  chars: Element[]
+export function syncBatchedSplitGradients(
+  items: Array<{ container: HTMLElement; chars: Element[] }>
 ): void {
-  if (!chars.length) return;
-  const containerRect = containerEl.getBoundingClientRect();
-  if (containerRect.width <= 0) return;
+  const measured = items.map(({ container, chars }) => ({
+    containerRect: container.getBoundingClientRect(),
+    charRects: chars.map((ch) => (ch as HTMLElement).getBoundingClientRect()),
+    chars,
+  }));
 
-  const rects = chars.map((ch) => (ch as HTMLElement).getBoundingClientRect());
-  let minLeft = containerRect.left;
-  let maxRight = containerRect.right;
-  for (const r of rects) {
-    if (r.left < minLeft) minLeft = r.left;
-    if (r.right > maxRight) maxRight = r.right;
+  for (const { containerRect, charRects, chars } of measured) {
+    if (!chars.length || containerRect.width <= 0) continue;
+
+    let minLeft = containerRect.left;
+    let maxRight = containerRect.right;
+    for (const r of charRects) {
+      if (r.left < minLeft) minLeft = r.left;
+      if (r.right > maxRight) maxRight = r.right;
+    }
+
+    const lineWidthPx = `${Math.ceil(maxRight - minLeft + 4)}px`;
+    for (let i = 0; i < chars.length; i++) {
+      const el = chars[i] as HTMLElement;
+      el.style.setProperty('--line-w', lineWidthPx);
+      el.style.setProperty(
+        '--char-x',
+        `${(-(charRects[i].left - minLeft)).toFixed(2)}px`
+      );
+    }
   }
-
-  const lineWidthPx = `${Math.ceil(maxRight - minLeft + 4)}px`;
-  chars.forEach((ch, idx) => {
-    const el = ch as HTMLElement;
-    const offsetX = -(rects[idx].left - minLeft);
-    el.style.setProperty('--line-w', lineWidthPx);
-    el.style.setProperty('--char-x', `${offsetX.toFixed(2)}px`);
-  });
 }

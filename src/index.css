@@ -27,7 +27,7 @@
   font-weight: 400;
   font-stretch: 100% 800%;
   font-display: swap;
-  src: url('./assets/fonts/tspirit-work-26.ttf') format('truetype');
+  src: url('./assets/fonts/tspirit-work-26.woff2') format('woff2');
 }
 
 @theme {
@@ -217,7 +217,7 @@ html.lenis body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background-image: url('./assets/noise-tile.png');
+  background-image: url('./assets/noise-tile.webp');
   background-size: 128px 128px;
   background-repeat: repeat;
 }
@@ -1054,7 +1054,7 @@ html.lenis body {
 }
 
 .founder-card-grain {
-  background-image: url('./assets/noise-tile.png');
+  background-image: url('./assets/noise-tile.webp');
   background-size: 128px 128px;
   background-repeat: repeat;
   opacity: 0.25;
@@ -1130,7 +1130,7 @@ html.lenis body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background-image: url('./assets/noise-tile.png');
+  background-image: url('./assets/noise-tile.webp');
   background-size: 128px 128px;
   background-repeat: repeat;
 }
