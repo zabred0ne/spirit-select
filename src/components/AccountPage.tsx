@@ -15,6 +15,7 @@ import copyIconSvg from '../assets/account/icon-copy.svg';
 import visaIconSvg from '../assets/account/icon-visa.svg';
 import statusOkIconSvg from '../assets/account/icon-status-ok.svg';
 import statusErrorIconSvg from '../assets/account/icon-status-error.svg';
+import cardGlowSvg from '../assets/account/card-glow.svg';
 
 gsap.registerPlugin(useGSAP);
 
@@ -285,7 +286,7 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
   return (
     <div
       ref={pageRef}
-      className="min-h-lvh w-full bg-[#050710] px-4 pt-[104px] pb-16 sm:px-6 md:pt-[122px] md:pb-[64px]"
+      className="relative min-h-lvh w-full overflow-x-clip bg-[#050710] px-4 pt-[104px] pb-16 sm:px-6 md:pt-[122px] md:pb-[64px]"
     >
       <div className="mx-auto flex w-full max-w-[980px] flex-col items-center gap-12 md:gap-[64px]">
         {/* Header: Interactive Member Card + Name + Sliding Tabs (exact Figma 128:152 / 128:154) */}
@@ -294,15 +295,30 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
           className="flex w-full max-w-[645px] flex-col items-center gap-8 md:gap-[42px]"
         >
           <div className="flex w-full flex-col items-center gap-6 md:gap-[32px]">
-            {/* 416x277 Interactive Dark Member Card (same aspect & 3D tilt mechanics as Landing card) */}
-            <div
-              ref={cardTiltRef}
-              onPointerEnter={handleCardPointerEnter}
-              onPointerMove={handleCardPointerMove}
-              onPointerLeave={handleCardPointerLeave}
-              aria-label={`Spirit Select Member Card #${ACCOUNT_PROFILE.cardNumber}`}
-              className="account-member-card relative z-[1] aspect-[3/2] w-full max-w-[416px] overflow-hidden rounded-[14px] will-change-transform select-none"
-            >
+            {/* 416x277 Interactive Dark Member Card + Figma 135:366 Radial Glow */}
+            <div className="relative flex w-full max-w-[416px] justify-center">
+              {/* Radial ambient glow under the card (exact Figma 135:366: 1180x277 centered behind card) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-1/2 z-0 h-full w-[283.65%] -translate-x-1/2 -translate-y-1/2 select-none"
+              >
+                <img
+                  src={cardGlowSvg}
+                  alt=""
+                  width={1180}
+                  height={277}
+                  className="block h-full w-full max-w-none"
+                />
+              </div>
+
+              <div
+                ref={cardTiltRef}
+                onPointerEnter={handleCardPointerEnter}
+                onPointerMove={handleCardPointerMove}
+                onPointerLeave={handleCardPointerLeave}
+                aria-label={`Spirit Select Member Card #${ACCOUNT_PROFILE.cardNumber}`}
+                className="account-member-card relative z-[1] aspect-[3/2] w-full overflow-hidden rounded-[14px] will-change-transform select-none"
+              >
               {/* Inner glowing geometric Spirit shard silhouette */}
               <div
                 ref={cardAccentRef}
@@ -382,11 +398,12 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
                 </span>
               </div>
 
-              {/* Unclipped 1px inner border ring */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 rounded-[14px] ring-1 ring-inset ring-[#91cfff]/20"
-              />
+                {/* Unclipped 1px inner border ring */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 rounded-[14px] ring-1 ring-inset ring-[#91cfff]/20"
+                />
+              </div>
             </div>
 
             {/* User Name & Club Join Date — elevated above card ambient shadow */}
