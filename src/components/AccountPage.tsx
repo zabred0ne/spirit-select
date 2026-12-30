@@ -14,22 +14,35 @@ import {
   MembershipTierCard,
   type MembershipCardVariant,
 } from './MembershipTierCard';
+import { APP_MODAL_CATALOG, type AppModalId } from './AppModals';
 import { SiteFooter } from './SiteFooter';
 
 export type AccountTabId = 'perks' | 'settings';
 
+const MODAL_GROUPS = ['Основные', 'Подписка', 'Преимущества'] as const;
+
 interface AccountPageProps {
   onLayoutChange?: () => void;
+  onOpenModal?: (id: AppModalId) => void;
+  subscriptionPaused?: boolean;
 }
 
-export function AccountPage({ onLayoutChange }: AccountPageProps) {
+export function AccountPage({
+  onLayoutChange,
+  onOpenModal,
+  subscriptionPaused = false,
+}: AccountPageProps) {
   const tabsScrollerRef = useRef<HTMLDivElement>(null);
   const tabsContainerRef = useRef<HTMLDivElement>(null);
   const perksTabRef = useRef<HTMLButtonElement>(null);
   const settingsTabRef = useRef<HTMLButtonElement>(null);
+  const modalPickerRef = useRef<HTMLDivElement>(null);
+  const referralCopyTimerRef = useRef<number | null>(null);
 
   const [activeTab, setActiveTab] = useState<AccountTabId>('perks');
   const [cardTier, setCardTier] = useState<MembershipCardVariant>('member');
+  const [modalMenuOpen, setModalMenuOpen] = useState(false);
+  const [referralCopied, setReferralCopied] = useState(false);
   const isFounder = cardTier === 'founder';
   const [tabsFade, setTabsFade] = useState<'none' | 'right' | 'left' | 'both'>(
     'none'
@@ -101,6 +114,57 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
     });
     return () => cancelAnimationFrame(raf);
   }, [activeTab, onLayoutChange]);
+
+  // Close floating modals preview popover on outside click or Escape
+  useEffect(() => {
+    if (!modalMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        modalPickerRef.current &&
+        !modalPickerRef.current.contains(e.target as Node)
+      ) {
+        setModalMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modalMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (referralCopyTimerRef.current !== null) {
+        window.clearTimeout(referralCopyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handlePerkAction = (perkId: string) => {
+    if (perkId === 'road-to-tournament') {
+      onOpenModal?.('tournament');
+    } else if (perkId === 'partner-perks') {
+      onOpenModal?.('partner-perks');
+    } else if (perkId === 'ask-players') {
+      onOpenModal?.('ask-player');
+    }
+  };
+
+  const handleCopyReferral = () => {
+    navigator.clipboard?.writeText(ACCOUNT_PROFILE.referralUrl).catch(() => {});
+    setReferralCopied(true);
+    if (referralCopyTimerRef.current !== null) {
+      window.clearTimeout(referralCopyTimerRef.current);
+    }
+    referralCopyTimerRef.current = window.setTimeout(() => {
+      setReferralCopied(false);
+    }, 1800);
+  };
 
   const handleTabKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -273,6 +337,7 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
                       <button
                         type="button"
                         disabled={perk.disabled}
+                        onClick={() => handlePerkAction(perk.id)}
                         className={`flex w-full items-center justify-center rounded-[12px] border-0 px-[24px] pt-[15px] pb-[17px] text-[18px] leading-[22px] tracking-[0.01em] whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 ${
                           perk.disabled
                             ? 'cursor-not-allowed bg-[#151928] font-normal text-[#434d6a]'
@@ -318,6 +383,7 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
 
                 <button
                   type="button"
+                  onClick={handleCopyReferral}
                   className="inline-flex shrink-0 cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 text-[16px] leading-[22px] font-medium tracking-[0.01em] text-[#5d80e4] transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5d80e4]/60 sm:text-[18px]"
                 >
                   <img
@@ -327,7 +393,7 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
                     height={20}
                     className="block h-[20px] w-[20px] shrink-0"
                   />
-                  <span>Скопировать</span>
+                  <span>{referralCopied ? 'Скопировано' : 'Скопировать'}</span>
                 </button>
               </div>
             </section>
@@ -385,6 +451,7 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
 
                   <button
                     type="button"
+                    onClick={() => onOpenModal?.('change-plan')}
                     className="cursor-pointer border-0 bg-transparent p-0 text-[16px] leading-[22px] font-medium tracking-[0.01em] text-[#d3ddf8] transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60 sm:text-[18px]"
                   >
                     Изменить
@@ -394,6 +461,7 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[16px] leading-[22px] tracking-[0.01em] sm:text-[18px]">
                   <button
                     type="button"
+                    onClick={() => onOpenModal?.('cancel')}
                     className="cursor-pointer border-0 bg-transparent p-0 font-medium text-[#f68888] transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f68888]/60"
                   >
                     Отменить подписку
@@ -402,13 +470,20 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
                   <div className="inline-flex flex-wrap items-center gap-[8px]">
                     <button
                       type="button"
+                      onClick={() =>
+                        onOpenModal?.(subscriptionPaused ? 'resume' : 'pause')
+                      }
                       className="cursor-pointer border-0 bg-transparent p-0 font-medium text-[#d3ddf8] transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/60"
                     >
-                      Взять паузу
+                      {subscriptionPaused
+                        ? 'Возобновить подписку'
+                        : 'Взять паузу'}
                     </button>
-                    <span className="font-normal text-[#7786ae]">
-                      {ACCOUNT_SUBSCRIPTION.pauseRemaining}
-                    </span>
+                    {!subscriptionPaused && (
+                      <span className="font-normal text-[#7786ae]">
+                        {ACCOUNT_SUBSCRIPTION.pauseRemaining}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -489,36 +564,93 @@ export function AccountPage({ onLayoutChange }: AccountPageProps) {
       {/* Same bottom-left legal/contacts footer as Landing (matches Figma 35:995) */}
       <SiteFooter className="relative z-10 w-full pb-[76px] sm:pb-4" />
 
-      {/* Floating bottom-right Member / Founder preview switcher */}
+      {/* Floating bottom-right Preview Controls: Modals catalog + Member / Founder switcher */}
       <div
-        role="group"
-        aria-label="Переключатель статуса карты"
-        className="account-tier-switcher fixed right-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 inline-flex items-center gap-[4px] rounded-full border border-[#d3ddf8]/12 p-[4px] sm:right-6 sm:bottom-6"
+        ref={modalPickerRef}
+        className="fixed right-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6"
       >
-        <button
-          type="button"
-          aria-pressed={!isFounder}
-          onClick={() => setCardTier('member')}
-          className={`cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 ${
-            !isFounder
-              ? 'bg-[#1d2135] text-white'
-              : 'bg-transparent text-[#7786ae] hover:text-[#d3ddf8]'
-          }`}
-        >
-          Member
-        </button>
-        <button
-          type="button"
-          aria-pressed={isFounder}
-          onClick={() => setCardTier('founder')}
-          className={`cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 ${
-            isFounder
-              ? 'account-tier-founder-active text-[#050710]'
-              : 'bg-transparent text-[#7786ae] hover:text-[#d3ddf8]'
-          }`}
-        >
-          Founder
-        </button>
+        {modalMenuOpen && (
+          <div
+            role="menu"
+            aria-label="Список всех модальных окон"
+            className="account-tier-switcher w-[264px] rounded-[20px] border border-[#d3ddf8]/12 p-3"
+          >
+            <div className="flex max-h-[65svh] flex-col gap-3 overflow-y-auto">
+              {MODAL_GROUPS.map((group) => (
+                <div key={group} className="flex flex-col gap-1">
+                  <span className="px-2.5 text-[11px] leading-[16px] font-semibold tracking-[0.04em] text-[#7786ae] uppercase">
+                    {group}
+                  </span>
+                  {APP_MODAL_CATALOG.filter((m) => m.group === group).map(
+                    (item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setModalMenuOpen(false);
+                          onOpenModal?.(item.id);
+                        }}
+                        className="w-full cursor-pointer rounded-[10px] border-0 bg-transparent px-2.5 py-2 text-left text-[14px] leading-[18px] font-medium text-[#d3ddf8] transition-colors duration-150 hover:bg-[#1d2135] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70"
+                      >
+                        {item.label}
+                      </button>
+                    )
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          {onOpenModal && (
+            <button
+              type="button"
+              aria-expanded={modalMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setModalMenuOpen((prev) => !prev)}
+              className={`account-tier-switcher cursor-pointer rounded-full border border-[#d3ddf8]/12 px-4 py-2 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 ${
+                modalMenuOpen
+                  ? 'text-white'
+                  : 'text-[#d3ddf8] hover:text-white'
+              }`}
+            >
+              Модалки (9)
+            </button>
+          )}
+
+          <div
+            role="group"
+            aria-label="Переключатель статуса карты"
+            className="account-tier-switcher inline-flex items-center gap-[4px] rounded-full border border-[#d3ddf8]/12 p-[4px]"
+          >
+            <button
+              type="button"
+              aria-pressed={!isFounder}
+              onClick={() => setCardTier('member')}
+              className={`cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 ${
+                !isFounder
+                  ? 'bg-[#1d2135] text-white'
+                  : 'bg-transparent text-[#7786ae] hover:text-[#d3ddf8]'
+              }`}
+            >
+              Member
+            </button>
+            <button
+              type="button"
+              aria-pressed={isFounder}
+              onClick={() => setCardTier('founder')}
+              className={`cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 ${
+                isFounder
+                  ? 'account-tier-founder-active text-[#050710]'
+                  : 'bg-transparent text-[#7786ae] hover:text-[#d3ddf8]'
+              }`}
+            >
+              Founder
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

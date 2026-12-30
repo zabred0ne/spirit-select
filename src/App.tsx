@@ -10,12 +10,16 @@ import { FeaturesSection } from './components/FeaturesSection';
 import { BonusesSection } from './components/BonusesSection';
 import { PricingSection } from './components/PricingSection';
 import { FaqSection } from './components/FaqSection';
+import type { AppModalId } from './components/AppModals';
 
 const AccountPage = lazy(() =>
   import('./components/AccountPage').then((m) => ({ default: m.AccountPage }))
 );
 const LoginModal = lazy(() =>
   import('./components/LoginModal').then((m) => ({ default: m.LoginModal }))
+);
+const AppModals = lazy(() =>
+  import('./components/AppModals').then((m) => ({ default: m.AppModals }))
 );
 
 gsap.registerPlugin(ScrollTrigger);
@@ -24,6 +28,8 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 export default function App() {
   const [view, setView] = useState<AppView>('landing');
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [activeModal, setActiveModal] = useState<AppModalId | null>(null);
+  const [subscriptionPaused, setSubscriptionPaused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState<NavSectionId>('features');
   const pendingLandingTargetRef = useRef<NavSectionId | 'top' | null>(null);
@@ -206,8 +212,21 @@ export default function App() {
 
   const handleLogout = useCallback(() => {
     setLoginModalOpen(false);
+    setActiveModal(null);
     switchView('landing', 'top');
   }, [switchView]);
+
+  const handleSubscribeProceed = useCallback(() => {
+    setActiveModal(null);
+    if (view !== 'account') {
+      switchView('account');
+      window.setTimeout(() => {
+        setActiveModal('welcome');
+      }, 260);
+    } else {
+      setActiveModal('welcome');
+    }
+  }, [view, switchView]);
 
   const handleAccountLayoutChange = useCallback(() => {
     lenisRef.current?.resize();
@@ -331,16 +350,16 @@ export default function App() {
     };
   }, [view]);
 
-  // Single source of truth for pausing Lenis whenever mobile drawer OR login modal is open
+  // Single source of truth for pausing Lenis whenever mobile drawer OR any modal is open
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (loginModalOpen || menuOpen) {
+    if (loginModalOpen || menuOpen || activeModal !== null) {
       lenis.stop();
     } else {
       lenis.start();
     }
-  }, [loginModalOpen, menuOpen, view]);
+  }, [loginModalOpen, menuOpen, activeModal, view]);
 
   return (
     <main className="min-h-screen w-full bg-[#050710] text-white">
@@ -376,12 +395,30 @@ export default function App() {
         </Suspense>
       )}
 
+      {/* All 9 Spirit Select Action & Feature Modals (lazy-loaded on demand) */}
+      {activeModal !== null && (
+        <Suspense fallback={null}>
+          <AppModals
+            activeModal={activeModal}
+            onClose={() => setActiveModal(null)}
+            onSwitchModal={setActiveModal}
+            onSubscribeProceed={handleSubscribeProceed}
+            onConfirmPause={() => setSubscriptionPaused(true)}
+            onConfirmResume={() => setSubscriptionPaused(false)}
+          />
+        </Suspense>
+      )}
+
       {view === 'account' ? (
         <div key="account-view">
           <Suspense
             fallback={<div className="min-h-lvh w-full bg-[#050710]" />}
           >
-            <AccountPage onLayoutChange={handleAccountLayoutChange} />
+            <AccountPage
+              onLayoutChange={handleAccountLayoutChange}
+              onOpenModal={setActiveModal}
+              subscriptionPaused={subscriptionPaused}
+            />
           </Suspense>
         </div>
       ) : (
@@ -396,7 +433,9 @@ export default function App() {
           <BonusesSection onScrollToY={handleScrollToY} />
 
           {/* Block 03: Pricing + Founder First Wave */}
-          <PricingSection />
+          <PricingSection
+            onSubscribeClick={() => setActiveModal('subscribe')}
+          />
 
           {/* Block 04: FAQ & Footer Links */}
           <FaqSection />

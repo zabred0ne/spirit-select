@@ -30,7 +30,11 @@ const PRICES: Record<
   },
 };
 
-export function PricingSection() {
+interface PricingSectionProps {
+  onSubscribeClick?: () => void;
+}
+
+export function PricingSection({ onSubscribeClick }: PricingSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const switchWrapRef = useRef<HTMLDivElement>(null);
@@ -452,7 +456,10 @@ export function PricingSection() {
               ref={footerRef}
               className="flex w-full flex-col items-center gap-4 sm:w-auto sm:gap-[20px]"
             >
-              <CtaButton className="w-full cursor-pointer whitespace-nowrap sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]" />
+              <CtaButton
+                onClick={onSubscribeClick}
+                className="w-full cursor-pointer whitespace-nowrap sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8daaff]/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#131730]"
+              />
 
               <p
                 aria-hidden={!isYearly}

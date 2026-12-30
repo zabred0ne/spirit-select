@@ -1349,6 +1349,54 @@ html.lenis body {
   }
 }
 
+/* App Modals (#0f121f at 90% + 32px backdrop blur — exact Figma 148:149 / 148:1032) */
+.app-modal-surface {
+  background-color: rgba(15, 18, 31, 0.92);
+  -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
+}
+
+@keyframes app-modal-backdrop-in {
+  from {
+    background-color: rgba(0, 0, 0, 0);
+  }
+  to {
+    background-color: rgba(0, 0, 0, 0.48);
+  }
+}
+
+@keyframes app-modal-card-in {
+  from {
+    transform: translate3d(0, 16px, 0) scale(0.96);
+    background-color: rgba(15, 18, 31, 0);
+    -webkit-backdrop-filter: blur(0.01px);
+    backdrop-filter: blur(0.01px);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+    background-color: rgba(15, 18, 31, 0.92);
+    -webkit-backdrop-filter: blur(32px);
+    backdrop-filter: blur(32px);
+  }
+}
+
+.app-modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.48);
+  animation: app-modal-backdrop-in 240ms ease-out backwards;
+}
+
+.app-modal-card {
+  animation: app-modal-card-in 320ms var(--ease-out-expo) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-modal-backdrop,
+  .app-modal-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Login Modal (#131730 at 90% + 32px backdrop blur — zero backdrop-root pop-in) */
 .login-modal-surface {
   background-color: rgba(19, 23, 48, 0.9);
